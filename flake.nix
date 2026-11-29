@@ -13,7 +13,12 @@
     ...
   }: let
     forAllSystems = nixpkgs.lib.genAttrs (import systems);
-    pkgsFor = system: nixpkgs.legacyPackages.${system};
+    # duvet-desktop has no licence file upstream, so it is unfree
+    pkgsFor = system:
+      import nixpkgs {
+        inherit system;
+        config.allowUnfree = true;
+      };
     maintainers = import ./lib/maintainers.nix;
   in {
     lib = {inherit maintainers;};

@@ -29,6 +29,7 @@ Custom Nix packages.
 | `symposium-rust-analyzer`              | MCP server exposing rust-analyzer LSP features                  |
 | `sonora`                               | Native, familiar music streaming client                         |
 | `sunbird`                              | Plugin runtime for Discord Phoenix (bring your own AppImage)    |
+| `duvet-desktop`                        | Duvet desktop client (Electrobun + SvelteKit)                   |
 
 ## Install
 
