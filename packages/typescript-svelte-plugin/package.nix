@@ -6,11 +6,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "typescript-svelte-plugin";
-  version = "0.3.52";
+  version = "0.3.53";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/typescript-svelte-plugin/-/typescript-svelte-plugin-${finalAttrs.version}.tgz";
-    hash = "sha256-F0psKMVXJw4hSucCUtgHw/47uA0k+sbMqRdhZFTwAFo=";
+    hash = "sha256-kQBLLCdM5k6QyDXi5FURa2HHFJwdLBGNl1PUkvCf9Q0=";
   };
 
   sourceRoot = "package";
