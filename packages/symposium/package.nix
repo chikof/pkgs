@@ -22,8 +22,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   passthru.updateArgs = ["--version-regex=symposium-v(.*)"];
 
+  # applied in postPatch, not `patches`: nix-update builds with the new src and the old cargoHash to find patches
+  # merged upstream, and that build dies on the stale vendor hash
   # v0.5.1 exits 1 with no reason when a plugin hook blocks a call; fixed upstream on main (exit 2 + stderr)
-  patches = [./symposium-hook-block-exit-2.patch];
+  postPatch = ''
+    patch -p1 < ${./symposium-hook-block-exit-2.patch}
+  '';
 
   # tests fetch crates.io / git sources
   doCheck = false;
