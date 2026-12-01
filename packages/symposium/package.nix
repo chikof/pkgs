@@ -24,7 +24,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   # applied in postPatch, not `patches`: nix-update builds with the new src and the old cargoHash to find patches
   # merged upstream, and that build dies on the stale vendor hash
-  # v0.5.1 exits 1 with no reason when a plugin hook blocks a call; fixed upstream on main (exit 2 + stderr)
+  # exits 1 with no reason when a plugin hook blocks a call (still the case in 0.7.0); the patch makes it exit 2 with stderr
   postPatch = ''
     patch -p1 < ${./symposium-hook-block-exit-2.patch}
   '';
