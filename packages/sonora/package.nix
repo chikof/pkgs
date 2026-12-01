@@ -96,7 +96,6 @@ in
         install -Dm444 "$icon" "$out/share/icons/hicolor/$size/apps/sonora.png"
       done
       install -Dm444 COPYING $out/share/licenses/sonora/LICENSE
-      install -Dm444 THIRD-PARTY.md $out/share/licenses/sonora/THIRD-PARTY.md
 
       runHook postInstall
     '';
