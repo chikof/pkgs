@@ -85,6 +85,13 @@ in
     passthru.nodeModules = mkNodeModules {inherit (finalAttrs) src version;};
     passthru.updateArgs = ["--subpackage" "nodeModules"];
 
+    # The dev channel probes localhost:5173 and loads whatever answers as the main view, with Bun's RPC and keyring
+    # behind it: a Vite server of the user's own would become Duvet's UI. The package always runs its bundled views.
+    postPatch = ''
+      substituteInPlace src/bun/index.ts \
+        --replace-fail 'if (channel === "dev") {' 'if (false) {'
+    '';
+
     nativeBuildInputs = [
       bun
       nodejs # svelte-kit and vite start with a node shebang
