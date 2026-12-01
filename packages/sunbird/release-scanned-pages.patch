@@ -1,8 +1,8 @@
 diff --git a/crates/hook/src/image.rs b/crates/hook/src/image.rs
-index 69024cd..dc2deda 100644
+index 1ed3456..1da9b56 100644
 --- a/crates/hook/src/image.rs
 +++ b/crates/hook/src/image.rs
-@@ -514,6 +514,27 @@ impl Image<'static> {
+@@ -793,6 +793,27 @@ impl Image<'static> {
     }
  }
  
@@ -31,25 +31,22 @@ index 69024cd..dc2deda 100644
  impl Image<'static> {
     /// Writes each `(slot, value)` pair into this module's mapped memory and
 diff --git a/crates/runtime-desktop/src/lib.rs b/crates/runtime-desktop/src/lib.rs
-index 3ce135f..5142821 100644
+index c3d7fd3..794f37d 100644
 --- a/crates/runtime-desktop/src/lib.rs
 +++ b/crates/runtime-desktop/src/lib.rs
-@@ -121,6 +121,8 @@ pub fn prepare() -> Result<(), Error> {
-    }
-    // The index is tens of MB and nothing reads it after startup.
-    phoenix_sigs::desktop::release_call_index();
+@@ -401,6 +401,8 @@ pub fn prepare(home: &Path) -> Result<(), Error> {
+    located::save();
+    // The indexes are tens of MB and nothing reads them after startup.
+    drop(ix);
 +   #[cfg(target_os = "linux")]
 +   image.release_scanned();
     *PREPARED.lock().unwrap_or_else(PoisonError::into_inner) = Some((image, registry?));
     Ok(())
  }
-@@ -129,7 +131,10 @@ pub fn prepare() -> Result<(), Error> {
- /// without Sunbird. For telling Discord's own behaviour from ours.
- pub fn open_gate_only() -> Result<(), Error> {
-    phoenix_runtime::set_platform(&Desktop);
--   open_access_gate(&phoenix_runtime::target()?);
-+   let image = phoenix_runtime::target()?;
-+   open_access_gate(&image);
+@@ -423,6 +425,8 @@ pub fn open_gate_only(home: &Path) -> Result<(), Error> {
+    }
+    #[cfg(windows)]
+    restart::install(&image);
 +   #[cfg(target_os = "linux")]
 +   image.release_scanned();
     Ok(())
