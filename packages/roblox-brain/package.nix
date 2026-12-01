@@ -6,13 +6,13 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "roblox-brain";
-  version = "2.3.1";
+  version = "3.0.0";
 
   src = fetchFromGitHub {
     owner = "TabooHarmony";
     repo = "roblox-brain";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Y2v0i015kVbREUWdVD7KyG/8DB5KH0ijZykjdzKnVNA=";
+    hash = "sha256-9wJAtDbAWxZqVluzcHngBqxmEpmYugBUPqMfxVTJYAI=";
   };
 
   dontBuild = true;
@@ -24,9 +24,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     runHook preInstall
     dest=$out/share/roblox-brain/skills
     mkdir -p $dest
-    for s in core/roblox-luau-core core/roblox-luau-types core/roblox-luau-patterns core/roblox-architecture \
-             core/roblox-networking core/roblox-security core/roblox-performance \
-             gameplay/roblox-building gameplay/roblox-lighting gameplay/roblox-gui; do
+    for s in core/roblox-luau core/roblox-architecture core/roblox-networking core/roblox-security \
+             core/roblox-performance gameplay/roblox-building gameplay/roblox-ui; do
       cp -r skills/$s $dest/
     done
     runHook postInstall
