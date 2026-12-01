@@ -83,6 +83,9 @@ oldsrc=$(srcpath)
 scripts/vulns.sh scan "$attr" >"$tmp/old.json" 2>>"$log" || fail
 
 stage=update
+# nix-update merges patches with `import <nixpkgs>`; CI has no NIX_PATH
+NIX_PATH=nixpkgs=$(nix eval --impure --raw --expr 'let n = (builtins.fromJSON (builtins.readFile ./flake.lock)).nodes.nixpkgs.locked; in builtins.fetchTarball { url = "https://github.com/${n.owner}/${n.repo}/archive/${n.rev}.tar.gz"; sha256 = n.narHash; }')
+export NIX_PATH
 mapfile -t args < <(ev 'p.updateArgs or []' | jq -r '.[]')
 lock=$(ev 'p.npmLock or null')
 if [ "$lock" = null ]; then
