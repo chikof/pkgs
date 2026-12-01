@@ -73,13 +73,13 @@
 in
   stdenv.mkDerivation (finalAttrs: {
     pname = "duvet-desktop";
-    version = "1.2.10";
+    version = "1.2.18";
 
     src = fetchFromGitHub {
       owner = "duvetchat";
       repo = "desktop-electrobun";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-x0u7doQ+15e4QqXG26nObF81KbjsuZznbxcO5YE7AnU=";
+      hash = "sha256-ZvPRgR+5LG/DfndnwURkvYAl1WD4XdiltahF8dFu4Lw=";
     };
 
     passthru.nodeModules = mkNodeModules {inherit (finalAttrs) src version;};
