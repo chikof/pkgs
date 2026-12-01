@@ -4,7 +4,10 @@
   pkgs = import (builtins.fetchTarball {
     url = "https://github.com/${n.owner}/${n.repo}/archive/${n.rev}.tar.gz";
     sha256 = n.narHash;
-  }) {inherit system;};
+  }) {
+    inherit system;
+    config.allowUnfree = true;
+  };
 in
   import ./packages {
     inherit pkgs;
