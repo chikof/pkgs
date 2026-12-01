@@ -68,3 +68,28 @@ nix develop   # enter shell with nix-update, alejandra, etc.
 nix fmt       # format all nix files
 nix flake check
 ```
+
+## Automation
+
+Sources are inlined in each `packages/*.nix` (no nvfetcher). Everything runs on GitHub Actions:
+
+| Workflow     | Trigger            | What it does                                                                                  |
+| ------------ | ------------------ | --------------------------------------------------------------------------------------------- |
+| `update.yml` | daily + manual     | one job per package: `nix-update`, build, commit + push only if the build passes; then bump `flake.lock` if every package still builds |
+| `ci.yml`     | push / PR          | `alejandra --check`, `nix flake check`, build matrix over every package                       |
+
+Run an update locally (tree must be clean, commits on success):
+
+```bash
+nix develop -c scripts/update.sh <attr>   # fallow | vimPlugins.cord-nvim | ...
+nix develop -c scripts/list.sh            # all attrs
+```
+
+Per-package knobs live in `passthru`, read by `scripts/update.sh`:
+
+- `updateArgs = [...]`: extra `nix-update` args (`--version=branch` for git-tracked packages, `--version-regex=...`, `--subpackage ...`).
+- `npmLock = {file; jq;}`: checked-in `package-lock.json`; regenerated from the new tarball (with `jq` stripping deps, as in `postPatch`) on each bump.
+
+Not auto-updated (versions pinned to what REA verifies): `rea-*`, `kuna`, `wakaru`, `jadx-headless-mcp`. Bump by hand.
+
+Optional repo settings: `CACHIX_CACHE` variable + `CACHIX_AUTH_TOKEN` secret to push builds to a binary cache.
