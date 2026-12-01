@@ -6,13 +6,13 @@
 }:
 stdenvNoCC.mkDerivation {
   pname = "penpot-ai-kit";
-  version = "0.5.1";
+  version = "0.7.0";
 
   src = fetchFromGitHub {
     owner = "penpot";
     repo = "penpot-ai-kit";
-    tag = "v0.5.1";
-    hash = "sha256-LfgHzSbkqlrTPG0FDiDsokMsx9qdScZteXEIL3EmMvI=";
+    tag = "v0.7.0";
+    hash = "sha256-k7zXqvSxrObiyOxnQeMfRfTpuIOC5drgwNcqygDzW9E=";
   };
 
   dontBuild = true;
