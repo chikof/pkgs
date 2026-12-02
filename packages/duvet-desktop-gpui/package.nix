@@ -6,6 +6,8 @@
   cmake,
   nasm,
   makeWrapper,
+  copyDesktopItems,
+  makeDesktopItem,
   autoPatchelfHook,
   stdenv,
   alsa-lib,
@@ -52,7 +54,7 @@ in
     # tests need a display, the network and the checkout's assets
     doCheck = false;
 
-    nativeBuildInputs = [pkg-config cmake nasm makeWrapper autoPatchelfHook];
+    nativeBuildInputs = [pkg-config cmake nasm makeWrapper autoPatchelfHook copyDesktopItems];
 
     buildInputs =
       runtimeLibraries
@@ -66,12 +68,26 @@ in
       # the end-to-end encryption core, vendored in the repository as a prebuilt library pinned by native/core/SOURCE.json;
       # the app looks for it in native/core beside its own executable
       install -Dm755 native/core/linux-x64/libduvet_e2e_ffi.so $app/native/core/linux-x64/libduvet_e2e_ffi.so
+      install -Dm644 assets/brand/icon.svg $out/share/icons/hicolor/scalable/apps/duvet-desktop-gpui.svg
       mkdir -p $out/bin
       makeWrapper $app/duvet-desktop $out/bin/duvet-desktop-gpui \
         --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibraries} \
         --suffix LD_LIBRARY_PATH : /run/opengl-driver/lib
       runHook postInstall
     '';
+
+    # the window's app_id is com.duvet.desktop (src/main.rs), which the Electrobun package's window does not use
+    desktopItems = [
+      (makeDesktopItem {
+        name = "duvet-desktop-gpui";
+        desktopName = "Duvet (GPUI)";
+        comment = "Duvet desktop client";
+        exec = "duvet-desktop-gpui";
+        icon = "duvet-desktop-gpui";
+        categories = ["Network" "Chat" "InstantMessaging"];
+        startupWMClass = "com.duvet.desktop";
+      })
+    ];
 
     meta = {
       description = "Duvet desktop client, the GPUI port";
