@@ -7,7 +7,9 @@
   setuptools,
   versionCheckHook,
   networkx,
+  numpy,
   pyyaml,
+  rapidfuzz,
   tree-sitter,
   tree-sitter-sql,
   tree-sitter-grammars,
@@ -29,7 +31,7 @@ buildPythonApplication (finalAttrs: {
   dontCheckRuntimeDeps = true;
   nativeCheckInputs = [versionCheckHook];
 
-  pythonImportsCheck = ["graphify" "tree_sitter_json" "tree_sitter_sql" "yaml"];
+  pythonImportsCheck = ["graphify" "numpy" "rapidfuzz" "tree_sitter_bash" "tree_sitter_fortran" "tree_sitter_groovy" "tree_sitter_json" "tree_sitter_objc" "tree_sitter_sql" "yaml"];
 
   # graphify re-execs itself via `sys.executable -m graphify` unless PYTHONHASHSEED is set;
   # the nix wrapper adds site dirs in-process only, so the child cannot import graphify
@@ -42,22 +44,28 @@ buildPythonApplication (finalAttrs: {
   dependencies =
     [
       networkx
+      numpy
       pyyaml
+      rapidfuzz
       tree-sitter
       tree-sitter-sql
     ]
     ++ (with tree-sitter-grammars; [
+      tree-sitter-bash
       tree-sitter-c
       tree-sitter-c-sharp
       tree-sitter-cpp
       tree-sitter-elixir
+      tree-sitter-fortran
       tree-sitter-go
+      tree-sitter-groovy
       tree-sitter-java
       tree-sitter-javascript
       tree-sitter-json
       tree-sitter-julia
       tree-sitter-kotlin
       tree-sitter-lua
+      tree-sitter-objc
       tree-sitter-php
       tree-sitter-powershell
       tree-sitter-python
