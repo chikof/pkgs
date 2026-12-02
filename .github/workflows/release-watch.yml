@@ -1,0 +1,32 @@
+name: release-watch
+
+# Opens an issue once upstream publishes a Linux build of the Electrobun desktop app: until then Duvet's server
+# refuses encrypted DMs to Linux clients, and the build we package has no release to follow.
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+concurrency: release-watch
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  duvet-linux:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Look for a Linux asset in desktop-stable
+        run: |
+          assets=$(gh api repos/duvetchat/releases/releases --paginate \
+            --jq '.[] | select(.tag_name == "desktop-stable") | .assets[].name' | grep -i linux || true)
+          if [ -n "$assets" ]; then
+            printf 'duvetchat/releases `desktop-stable` now has Linux files:\n\n```\n%s\n```\n\nUpstream has turned Linux on, so encrypted DMs may work in `duvet-desktop` once the next update run bumps it.\n' "$assets" > "$RUNNER_TEMP/body.md"
+            scripts/issue.sh upsert release-watch duvet-desktop "duvet-desktop: upstream published a Linux build" "$RUNNER_TEMP/body.md"
+          else
+            echo "no Linux asset in desktop-stable yet"
+          fi
