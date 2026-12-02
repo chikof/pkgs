@@ -22,6 +22,10 @@
   wayland,
   zstd,
   maintainers,
+  # Which platform the app tells the API it is (X-Duvet-Client, the gateway's identify, the session renewal). null keeps
+  # desktop-linux, for which production names no end-to-end encryption minimum yet, so DMs stay off. Anything else makes
+  # this client claim to be that platform to the server: `duvet-desktop-gpui.override {clientPlatform = "desktop-windows";}`.
+  clientPlatform ? null,
 }: let
   # gpui and the audio stack dlopen these at run time, so they never show up as link-time dependencies
   runtimeLibraries = [
@@ -53,6 +57,10 @@ in
 
     # tests need a display, the network and the checkout's assets
     doCheck = false;
+
+    postPatch = lib.optionalString (clientPlatform != null) ''
+      substituteInPlace src/common.rs --replace-fail '"desktop-linux"' '"${clientPlatform}"'
+    '';
 
     nativeBuildInputs = [pkg-config cmake nasm makeWrapper autoPatchelfHook copyDesktopItems];
 
