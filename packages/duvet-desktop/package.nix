@@ -19,6 +19,10 @@
   xdg-utils,
   playerctl,
   maintainers,
+  # Which platform the app tells the API it is (X-Duvet-Client and the gateway's identify). null keeps the app's own,
+  # desktop-linux, for which production names no end-to-end encryption minimum yet, so DMs stay off. Anything else
+  # makes this client claim to be that platform to the server: `duvet-desktop.override {clientPlatform = "desktop-windows";}`.
+  clientPlatform ? null,
 }: let
   electrobun-runtime = callPackage ./electrobun-runtime.nix {inherit maintainers;};
 
@@ -90,6 +94,10 @@ in
     postPatch = ''
       substituteInPlace src/bun/index.ts \
         --replace-fail 'if (channel === "dev") {' 'if (false) {'
+      ${lib.optionalString (clientPlatform != null) ''
+        substituteInPlace src/mainview/src/lib/e2e/client.ts \
+          --replace-fail 'linux: "desktop-linux"' 'linux: "${clientPlatform}"'
+      ''}
     '';
 
     nativeBuildInputs = [
