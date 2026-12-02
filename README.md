@@ -30,6 +30,7 @@ Custom Nix packages.
 | `sonora`                               | Native, familiar music streaming client                         |
 | `sunbird`                              | Plugin runtime for Discord Phoenix (bring your own AppImage)    |
 | `duvet-desktop`                        | Duvet desktop client (Electrobun + SvelteKit)                   |
+| `duvet-desktop-gpui`                   | Duvet desktop client (the GPUI port, built from source)         |
 
 ## Install
 
