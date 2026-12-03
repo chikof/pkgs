@@ -26,8 +26,8 @@ in
     src = fetchFromGitHub {
       owner = "sunbird-tools";
       repo = "sunbird";
-      rev = "1e899ff7f17daa4fe2461c25ddc238c81f5de087";
-      hash = "sha256-PveQI1xIS4uHgIdyttdN5RZJBLtLmqZZ6301YA3ohkU=";
+      rev = "068ff44576fa29ad5a4c6a5f804e3d099276da47";
+      hash = "sha256-M0+apj0s/sELGgo/88ercSOgnxqMYcGdQm49ySrImXY=";
     };
 
     cargoHash = "sha256-FyI3O6T6qZo7efMzisTsecuCv70ZB6CWMFO9U76+asA=";
