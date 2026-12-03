@@ -93,4 +93,4 @@ Per-package knobs live in `passthru`, read by `scripts/update.sh`:
 
 Not auto-updated (versions pinned to what REA verifies): `rea-*`, `kuna`, `wakaru`, `jadx-headless-mcp`. Bump by hand.
 
-Optional repo settings: `CACHIX_CACHE` variable + `CACHIX_AUTH_TOKEN` secret to push builds to a binary cache.
+Optional repo settings: `CACHIX_CACHE` variable + `CACHIX_AUTH_TOKEN` secret to push builds to a binary cache. Set the variable only after the cache exists, or every job fails when it tries to `cachix use` it. `duvet-desktop` (unfree) is filtered out of the push.
