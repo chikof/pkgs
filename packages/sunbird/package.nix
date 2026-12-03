@@ -21,16 +21,16 @@
 in
   rustPlatform.buildRustPackage (finalAttrs: {
     pname = "sunbird";
-    version = "0.1.0-unstable-2026-12-01";
+    version = "0.1.0-unstable-2026-12-03";
 
     src = fetchFromGitHub {
       owner = "sunbird-tools";
       repo = "sunbird";
-      rev = "068ff44576fa29ad5a4c6a5f804e3d099276da47";
-      hash = "sha256-M0+apj0s/sELGgo/88ercSOgnxqMYcGdQm49ySrImXY=";
+      rev = "f0f61c4268c2db8cf85a122004d6f479ddd94c5c";
+      hash = "sha256-t2L/bVvMxiR2/9nikWQ3n1yM+S6rAATuqpuKSn4anv4=";
     };
 
-    cargoHash = "sha256-FyI3O6T6qZo7efMzisTsecuCv70ZB6CWMFO9U76+asA=";
+    cargoHash = "sha256-LDN8m151NYQQBw4ffO/I58e7HGkGbrYXL2GZBUFXqac=";
     cargoBuildFlags = ["-p" "phoenix-loader"];
 
     # workspace tests cover the Android patcher and UI codecs, not the Linux loader
