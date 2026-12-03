@@ -6,13 +6,13 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "roblox-brain";
-  version = "3.0.0";
+  version = "3.0.1";
 
   src = fetchFromGitHub {
     owner = "TabooHarmony";
     repo = "roblox-brain";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-9wJAtDbAWxZqVluzcHngBqxmEpmYugBUPqMfxVTJYAI=";
+    hash = "sha256-xn8LJZT4rP87Hyq8U+x5pbKF9p6PSoWj7li4cFvXRUg=";
   };
 
   dontBuild = true;
