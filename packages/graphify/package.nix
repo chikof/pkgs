@@ -19,13 +19,13 @@ buildPythonApplication (finalAttrs: {
   pname = "graphify";
   pyproject = true;
 
-  version = "0.9.125";
+  version = "0.9.127";
 
   src = fetchFromGitHub {
     owner = "safishamsi";
     repo = "graphify";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Rr/+64z2zhe93qgyT7I+MxWjW0tUKszjUoKSQKdtVZY=";
+    hash = "sha256-WeobtNpmRBnW/FZk9IQuvkfzZ9Ir1c/rjYPbleo8Okk=";
   };
 
   dontCheckRuntimeDeps = true;
