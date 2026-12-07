@@ -32,6 +32,7 @@ Custom Nix packages.
 | `sunbird`                              | Plugin runtime for Discord Phoenix (bring your own AppImage)    |
 | `duvet-desktop`                        | Duvet desktop client (Electrobun + SvelteKit)                   |
 | `duvet-desktop-gpui`                   | Duvet desktop client (the GPUI port, built from source)         |
+| `wooting-bg-service`                   | Wooting Background Service for Wootility                        |
 
 ## Install
 
