@@ -13,6 +13,9 @@ buildNpmPackage (finalAttrs: {
   pname = "tersio";
   version = "2.25.23";
 
+  # doctor's subagent-marker check greps the file on PATH; Nix wraps omp, so follow the wrapper's exec to the real binary
+  patches = [./doctor-follow-wrapper.patch];
+
   src = fetchurl {
     url = "https://registry.npmjs.org/@krtclcdy/tersio/-/tersio-${finalAttrs.version}.tgz";
     hash = "sha256-yzJarLkU+p6QAbyrhKntcGAiQuIlLmYp6v/AutNzEww=";

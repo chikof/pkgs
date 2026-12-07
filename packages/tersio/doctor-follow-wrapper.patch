@@ -1,0 +1,33 @@
+--- a/dist/cli/doctor.js
++++ b/dist/cli/doctor.js
+@@ -487,6 +487,21 @@
+     walk(base, '');
+     return out;
+ }
++/** Nix makeWrapper scripts hide the real binary behind a final `exec`; follow it so the marker search reads the binary. */
++function unwrapExec(file) {
++    for (let hop = 0; hop < 5; hop += 1) {
++        if (statSync(file).size > 65536)
++            return file;
++        const text = readFileSync(file, 'utf8');
++        if (!text.startsWith('#!'))
++            return file;
++        const execs = [...text.matchAll(/^exec\s+(?:-a\s+\S+\s+)?"?(\/[^"\s]+)"?/gm)];
++        if (!execs.length)
++            return file;
++        file = execs[execs.length - 1][1];
++    }
++    return file;
++}
+ /** Whether omp's strings still carry Caveman's marker sentence: null = no gap, string = warning; pi unchecked. */
+ function subagentMarkerStatus(ompBin) {
+     if (!ompBin)
+@@ -496,7 +511,7 @@
+         const shim = shimCommand(ompBin, ['--version']);
+         haystack =
+             execFileSync(shim.cmd, shim.args, { encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'pipe'] }) +
+-                readFileSync(ompBin, 'utf8');
++                readFileSync(unwrapExec(ompBin), 'utf8');
+     }
+     catch {
+         // A binary that will not run is the version row's problem, not this one's.
