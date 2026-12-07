@@ -15,22 +15,22 @@
   sunhook = fetchFromGitHub {
     owner = "sunbird-tools";
     repo = "sunhook";
-    rev = "cddec7b0f6bfca34b6dc20c806aa530248e95bce";
-    hash = "sha256-DDl7wkC1p04rqQ14dV9cfcIkygufzZWEA+T9m1i9TBU=";
+    rev = "76bcec8a0327cc9bc8bd3015106879b45590a902";
+    hash = "sha256-h/p1DNJd2gfhzq351GmE03WPmHyIEtfkspYdRi4NB8g=";
   };
 in
   rustPlatform.buildRustPackage (finalAttrs: {
     pname = "sunbird";
-    version = "0.1.0-unstable-2026-12-03";
+    version = "0.1.0-unstable-2026-12-07";
 
     src = fetchFromGitHub {
       owner = "sunbird-tools";
       repo = "sunbird";
-      rev = "f0f61c4268c2db8cf85a122004d6f479ddd94c5c";
-      hash = "sha256-t2L/bVvMxiR2/9nikWQ3n1yM+S6rAATuqpuKSn4anv4=";
+      rev = "8cc24e8a5bf801419b3dc3fff19a95b03f26bf2c";
+      hash = "sha256-ONcZPWZyNW/SDE+LhbtuIsI+zvZTy/sgSriNKZjw33A=";
     };
 
-    cargoHash = "sha256-LDN8m151NYQQBw4ffO/I58e7HGkGbrYXL2GZBUFXqac=";
+    cargoHash = "sha256-Pn1tiRIcPBvOtcI52GDDW1XcZQ2GlWSoenD9zbHFiMY=";
     cargoBuildFlags = ["-p" "phoenix-loader"];
 
     # workspace tests cover the Android patcher and UI codecs, not the Linux loader
