@@ -21,6 +21,7 @@
   vulkan-loader,
   wayland,
   zstd,
+  oniguruma,
   maintainers,
   # Which platform the app tells the API it is (X-Duvet-Client, the gateway's identify, the session renewal). null keeps
   # desktop-linux, for which production names no end-to-end encryption minimum yet, so DMs stay off. Anything else makes
@@ -43,16 +44,16 @@
 in
   rustPlatform.buildRustPackage (finalAttrs: {
     pname = "duvet-desktop-gpui";
-    version = "0.2.3";
+    version = "0.2.26";
 
     src = fetchFromGitHub {
       owner = "duvetchat";
       repo = "desktop-gpui";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-ozC6KxgW7OrmZcECM8nYvJrdX7S3SNh+6BJGFvoprUk=";
+      hash = "sha256-Llfr+YZs0jIlZIVBpjPOlVBuUmM3ADPFNMA3NWupIcg=";
     };
 
-    cargoHash = "sha256-qTt8eTyhm32mvyFQliWBMs4pV/vOvq/KzhXlPOdnzOM=";
+    cargoHash = "sha256-MHmMSPMY6bJefyv/vxZ8Y2Tqahhaah1QrkIMcN7NuTA=";
     cargoBuildFlags = ["--bin" "duvet-desktop"];
 
     # tests need a display, the network and the checkout's assets
@@ -66,7 +67,7 @@ in
 
     buildInputs =
       runtimeLibraries
-      ++ [zstd stdenv.cc.cc.lib];
+      ++ [zstd oniguruma stdenv.cc.cc.lib];
 
     # no DUVET_CHANNEL: the app then never checks for updates on its own, and keeps its data under the stable folder's name
     installPhase = ''
