@@ -100,6 +100,7 @@ in
     };
 
     passthru.updateArgs = ["--version=branch"];
+    passthru.postUpdate = ./post-update.sh;
 
     meta = {
       description = "Plugin runtime and unlock for Discord Phoenix, preloaded into your own AppImage";

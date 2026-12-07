@@ -4,6 +4,7 @@
 #
 # Per-package knobs (all optional, set in the package's passthru):
 #   updateArgs = [ ... ]  extra nix-update args (--version=branch, --version-regex=..., --subpackage ...)
+#   postUpdate = ./script.sh  run after the bump as `bash script.sh <new src> <package.nix>`, to rewrite hand-pinned values
 #   npmLock = { file; jq; } checked-in package-lock.json, regenerated from the new tarball after the bump
 #
 # Env (all optional):
@@ -129,6 +130,14 @@ if git diff --quiet -- packages; then
   exit 0
 fi
 newsrc=$(srcpath)
+
+# per-package fix-up of hand-pinned values the bump leaves stale; runs as: <hook> <new src> <package.nix>
+hook=$(ev 'p.postUpdate or ""' | jq -r .)
+if [ -n "$hook" ]; then
+  stage=postUpdate
+  pkgfile=$(git diff --name-only -- packages | grep '/package\.nix$' | head -n 1)
+  bash "$hook" "$newsrc" "$pkgfile" 2>&1 | tee -a "$log" || fail
+fi
 
 stage=build
 nix build -f default.nix "$attr" --no-link -L 2>&1 | tee -a "$log" || fail
