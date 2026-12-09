@@ -16,13 +16,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "equicord";
-  version = "0-unstable-2026-12-05";
+  version = "0-unstable-2026-12-08";
 
   src = fetchFromGitHub {
     owner = "Equicord";
     repo = "Equicord";
-    rev = "d4c6a3be8a2b40db5ff4342148aaa5912efce903";
-    hash = "sha256-fxuS3yePPSBgyv/rgQ1k2DVN4egiCoaYPBrnH7/U4eQ=";
+    rev = "d4e64e006cc0c6172ff1069b598ddb76d9a94441";
+    hash = "sha256-DAy8wFNYT4EAHsZRzT97ceX8XCQ9r+agXxxWC0EJXjo=";
   };
 
   pnpmDeps = fetchPnpmDeps {
