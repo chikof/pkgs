@@ -39,7 +39,7 @@
 # shortcut: x86_64-linux wheel only (Rust _core built by maturin upstream); build from sdist when another platform needs it
 buildPythonApplication (finalAttrs: {
   pname = "headroom";
-  version = "0.45.0";
+  version = "0.46.0";
   format = "wheel";
 
   src = fetchPypi {
@@ -50,7 +50,7 @@ buildPythonApplication (finalAttrs: {
     python = "cp310";
     abi = "abi3";
     platform = "manylinux_2_28_x86_64";
-    hash = "sha256-dcOG+52RJOqSWaYVZ/+kYSh1nyaVaRRZxufXUfnUwso=";
+    hash = "sha256-EwIUYjTE+LpMUzs9cLz8IA7L8AHXGXVjVF137UQ8V0w=";
   };
 
   nativeBuildInputs = [autoPatchelfHook];
