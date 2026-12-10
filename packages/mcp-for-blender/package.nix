@@ -54,13 +54,13 @@ let
 in
   buildPythonApplication (finalAttrs: {
     pname = "mcp-for-blender";
-    version = "2.5.0";
+    version = "2.5.2";
     pyproject = true;
 
     src = fetchPypi {
       pname = "mcp_for_blender";
       inherit (finalAttrs) version;
-      hash = "sha256-zLMD4mqW80TD0uSML3hvYdH1Vb+aB74pUqkbT8cgE3I=";
+      hash = "sha256-4k3ZFah2AtkfNOEuI/VUdCtaUr/sZNml+8j7nLDn5Bw=";
     };
 
     build-system = [setuptools];
