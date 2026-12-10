@@ -6,13 +6,13 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "security-audit-skill";
-  version = "0-unstable-2026-09-14";
+  version = "0-unstable-2026-12-09";
 
   src = fetchFromGitHub {
     owner = "cloudflare";
     repo = "security-audit-skill";
-    rev = "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8";
-    hash = "sha256-oVVACjotkHvllQGxEP8yWaEt4c3GxT0d909TUM5P3NM=";
+    rev = "b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6";
+    hash = "sha256-aruBfxcPaPqbQvc4b80a+5+ZWjoXQpQSZVLpSP8vQ3E=";
   };
 
   dontBuild = true;
