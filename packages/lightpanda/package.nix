@@ -9,11 +9,11 @@
 # Upstream builds from source with zig + a prebuilt V8 archive + crane; the release binary is the cheap pin.
 stdenv.mkDerivation rec {
   pname = "lightpanda";
-  version = "1.0.7";
+  version = "1.0.8";
 
   src = fetchurl {
     url = "https://github.com/lightpanda-io/browser/releases/download/${version}/lightpanda-x86_64-linux";
-    hash = "sha256-lVSRhjsO7IySogk2lyBdMxqJRBdJZbo/dyxnSS46TRY=";
+    hash = "sha256-c1LlOaoeL4Y1Wh4p8HyT85VnMC8YPwvC7Db/xvF5Lqo=";
   };
 
   dontUnpack = true;
