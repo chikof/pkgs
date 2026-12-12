@@ -5,6 +5,7 @@
 # Per-package knobs (all optional, set in the package's passthru):
 #   updateArgs = [ ... ]  extra nix-update args (--version=branch, --version-regex=..., --subpackage ...)
 #   postUpdate = ./script.sh  run after the bump as `bash script.sh <new src> <package.nix>`, to rewrite hand-pinned values
+#   updateCommand = ./update.sh  replaces nix-update for sources it cannot follow: run as `bash update.sh <package.nix>`, it rewrites version and hash itself
 #   npmLock = { file; jq; } checked-in package-lock.json, regenerated from the new tarball after the bump
 #
 # Env (all optional):
@@ -89,7 +90,10 @@ NIX_PATH=nixpkgs=$(nix eval --impure --raw --expr 'let n = (builtins.fromJSON (b
 export NIX_PATH
 mapfile -t args < <(ev 'p.updateArgs or []' | jq -r '.[]')
 lock=$(ev 'p.npmLock or null')
-if [ "$lock" = null ]; then
+script=$(ev 'p.updateCommand or ""' | jq -r .)
+if [ -n "$script" ]; then
+  bash "$script" "packages/$attr/package.nix" 2>&1 | tee -a "$log" || fail
+elif [ "$lock" = null ]; then
   nix-update -f default.nix "$attr" "${args[@]}" 2>&1 | tee -a "$log" || fail
 else
   nix-update -f default.nix "$attr" "${args[@]}" --src-only 2>&1 | tee -a "$log" || fail
