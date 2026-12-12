@@ -5,9 +5,22 @@
   makeDesktopItem,
   copyDesktopItems,
   clang,
-  appimage-run,
+  makeWrapper,
+  fetchurl,
+  discord-canary,
+  python3,
   libnotify,
-  runtimeShell,
+  curl,
+  glib,
+  glib-networking,
+  xdg-utils,
+  gtk3,
+  pango,
+  at-spi2-core,
+  gdk-pixbuf,
+  harfbuzz,
+  libayatana-appindicator,
+  gobject-introspection,
   maintainers,
 }: let
   # sunhook-sys compiles shadowhook's C from `../../shadowhook`, relative to the crate in the git checkout; cargo's
@@ -18,19 +31,28 @@
     rev = "76bcec8a0327cc9bc8bd3015106879b45590a902";
     hash = "sha256-h/p1DNJd2gfhzq351GmE03WPmHyIEtfkspYdRi4NB8g=";
   };
+  # Sunbird hooks one Discord build at a time and its patches fail on a newer one (the canary head moves daily), so it
+  # runs the build upstream pins in web/discord.json (`distros.linux-x86_64`), not whatever discord-canary is at.
+  discord = discord-canary.overrideAttrs (_: {
+    version = "2.0.100825";
+    src = fetchurl {
+      url = "https://development.dl2.discordapp.net/distro/phoenix/development/linux/x64/2.0.100825/full.distro";
+      hash = "sha256-DXwvix5nLvluDtKT46Urf/IEvJfuE2pXh/3+V73aVAI=";
+    };
+  });
 in
   rustPlatform.buildRustPackage (finalAttrs: {
     pname = "sunbird";
-    version = "0.1.0-unstable-2026-12-08";
+    version = "0.1.0-unstable-2026-12-12";
 
     src = fetchFromGitHub {
       owner = "sunbird-tools";
       repo = "sunbird";
-      rev = "718ec041f31adfe03398fdd8ce7e3f8def12ffb1";
-      hash = "sha256-uMcQU4OyhB+FIC4ObWt+oTNx2SudJ4PsO9t3SI72SEc=";
+      rev = "f5d3c13b336d0e002cf5079dc3b22d51c22dd738";
+      hash = "sha256-FDiPQB1gYlEG5qa2NeLRrVKvbkyc1B0HAiybv5nCp1o=";
     };
 
-    cargoHash = "sha256-0sSiM5Rum6Yu1GOCCnbbPHajGF8jM193/UwEvoInusk=";
+    cargoHash = "sha256-Dk6WbhI5WCky7Osd8fxU0Pwr03n1d/fSc0XOanozKsA=";
     cargoBuildFlags = ["-p" "phoenix-loader"];
 
     # workspace tests cover the Android patcher and UI codecs, not the Linux loader
@@ -61,16 +83,17 @@ in
     '';
 
     # sunhook-sys builds shadowhook with a compiler it names explicitly
-    nativeBuildInputs = [copyDesktopItems clang];
+    nativeBuildInputs = [copyDesktopItems clang makeWrapper];
 
+    # the loader runs inside Discord and shells out for the tray (`python3 -I` with GTK and AppIndicator bindings),
+    # notifications and links, and dlopens libcurl and libgio (with a TLS backend) for its own HTTP and video; Discord's own libraries come from the discord-canary wrapper
     postInstall = ''
-      mkdir -p $out/bin
-      substitute ${./sunbird.sh} $out/bin/sunbird \
-        --replace-fail @runtimeShell@ ${runtimeShell} \
-        --replace-fail @loader@ $out/lib/libphoenix.so \
-        --replace-fail @appimageRun@ ${lib.getExe finalAttrs.passthru.runner} \
-        --replace-fail @notifySend@ ${lib.getExe' libnotify "notify-send"}
-      chmod +x $out/bin/sunbird
+      makeWrapper ${lib.getExe discord} $out/bin/sunbird \
+        --prefix LD_PRELOAD : $out/lib/libphoenix.so \
+        --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [curl glib]} \
+        --prefix GIO_EXTRA_MODULES : ${glib-networking}/lib/gio/modules \
+        --prefix PATH : ${lib.makeBinPath [(python3.withPackages (ps: [ps.pygobject3])) libnotify xdg-utils]} \
+        --prefix GI_TYPELIB_PATH : ${lib.makeSearchPath "lib/girepository-1.0" (map lib.getLib [gtk3 pango at-spi2-core gdk-pixbuf harfbuzz libayatana-appindicator gobject-introspection])}
     '';
 
     desktopItems = [
@@ -87,28 +110,13 @@ in
       })
     ];
 
-    # what the loader (tray, notifications) and Discord (VA-API) look for and stock appimage-run lacks
-    passthru.runner = appimage-run.override {
-      extraPkgs = p: [
-        # the tray script runs `python3 -I`, which ignores PYTHONPATH
-        (p.python3.withPackages (ps: [ps.pygobject3]))
-        p.gobject-introspection
-        p.libayatana-appindicator
-        p.libnotify
-        p.libva
-      ];
-    };
-
     passthru.updateArgs = ["--version=branch"];
     passthru.postUpdate = ./post-update.sh;
 
     meta = {
-      description = "Plugin runtime and unlock for Discord Phoenix, preloaded into your own AppImage";
+      description = "Plugin runtime and unlock for Discord Phoenix, preloaded into the Discord build it supports";
       longDescription = ''
-        Discord Phoenix is not redistributable: download its AppImage yourself.
-        `sunbird` uses `$SUNBIRD_APPIMAGE`, or else the newest `*discord*.AppImage`
-        in the current directory, `~/Applications`, `~/Downloads` or `~/Desktop`,
-        or else the AppImage Discord last ran from.
+        `sunbird` starts the Discord Phoenix build upstream supports with the Sunbird loader preloaded.
         Set `SUNBIRD_GATE_ONLY=1` to open only the access gate without the plugin runtime.
       '';
       homepage = "https://github.com/sunbird-tools/sunbird";

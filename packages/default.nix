@@ -14,6 +14,7 @@
   siblings = {
     rea = {inherit (self) rea-wabt rea-sigrok-cli rea-pwndbg rea-pwntools-python kuna wakaru jadx-headless-mcp;};
     blender-mcp = {inherit (self) mcp-for-blender;};
+    sunbird = {inherit (self) discord-canary;};
   };
   names = builtins.attrNames (lib.filterAttrs (n: t: t == "directory" && builtins.pathExists (./. + "/${n}/package.nix")) (builtins.readDir ./.));
   self =
