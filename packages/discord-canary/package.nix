@@ -77,13 +77,13 @@
 in
   stdenv.mkDerivation (finalAttrs: {
     pname = "discord-canary";
-    version = "2.0.101493";
+    version = "2.0.101558";
 
     # Discord's own Phoenix package for the canary channel: the file the launcher in nixpkgs' discord-canary
     # (1.0.x) downloads at first start. `update.sh` re-pins version and hash from the manifest.
     src = fetchurl {
       url = "https://canary.dl2.discordapp.net/distro/phoenix/canary/linux/x64/${finalAttrs.version}/full.distro";
-      hash = "sha256-5e0OHjPwp5i04+HKT42Ye7xC+o6wZRKe21Z1bx+qwHE=";
+      hash = "sha256-hjvpGIPOLoLjzVOwg4P+kgfA+z5tA9caG3qagm0dIPo=";
     };
 
     dontUnpack = true;
