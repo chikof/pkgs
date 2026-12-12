@@ -29,7 +29,8 @@ Custom Nix packages.
 | `symposium-rust-analyzer`              | MCP server exposing rust-analyzer LSP features                  |
 | `sonora`                               | Native, familiar music streaming client                         |
 | `stremio-native`                       | Fast native Stremio client in Rust with an in-process server    |
-| `sunbird`                              | Plugin runtime for Discord Phoenix (bring your own AppImage)    |
+| `discord-canary`                       | Discord Canary, the Phoenix client, from Discord's own package  |
+| `sunbird`                              | Plugin runtime for Discord Phoenix, on the build it supports    |
 | `duvet-desktop`                        | Duvet desktop client (Electrobun + SvelteKit)                   |
 | `duvet-desktop-gpui`                   | Duvet desktop client (the GPUI port, built from source)         |
 | `wooting-bg-service`                   | Wooting Background Service for Wootility                        |
