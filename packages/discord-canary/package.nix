@@ -33,7 +33,10 @@
   nspr,
   nss,
   pango,
+  patchelf,
   systemd,
+  curl,
+  fontconfig,
   gst_all_1,
   pipewire,
   addDriverRunpath,
@@ -71,13 +74,14 @@
   ];
   # libs Discord and CEF dlopen at runtime (graphics, windowing, VA-API), put on LD_LIBRARY_PATH by the wrapper
   dlopened = [
+    curl
+    fontconfig
     libGL
     libXcursor
     libXi
     libva
     pipewire
     vulkan-loader
-    stdenv.cc.cc.lib
     wayland
   ];
   # Discord dlopens libgstreamer for video playback, and GStreamer loads its elements from these at runtime;
@@ -105,7 +109,7 @@ in
     dontConfigure = true;
     dontBuild = true;
 
-    nativeBuildInputs = [brotli autoPatchelfHook makeWrapper copyDesktopItems];
+    nativeBuildInputs = [brotli autoPatchelfHook patchelf makeWrapper copyDesktopItems];
     buildInputs = needed;
 
     installPhase = ''
@@ -113,6 +117,9 @@ in
       mkdir -p $out/opt/discord-canary
       # a brotli-compressed tar of `files/` (the app) and delta_manifest.json (for Discord's own updater)
       brotli -dc $src | tar -x -C $out/opt/discord-canary --strip-components=1 files
+      # the sandboxed OpenH264 helper runs with a scrubbed environment and links only libc and libgcc_s, yet the
+      # libopenh264 it dlopens needs libstdc++: link it into the helper so it is already loaded by then
+      patchelf --add-needed libstdc++.so.6 $out/opt/discord-canary/lib/discord-phoenix/discord-openh264-helper
       mkdir -p $out/bin
       makeWrapper $out/opt/discord-canary/bin/discord-phoenix $out/bin/discord-canary \
         --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath (dlopened ++ [gst_all_1.gstreamer gst_all_1.gst-plugins-base])} \
