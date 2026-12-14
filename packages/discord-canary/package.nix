@@ -34,6 +34,9 @@
   nss,
   pango,
   systemd,
+  gst_all_1,
+  pipewire,
+  glib-networking,
   vulkan-loader,
   wayland,
   maintainers,
@@ -71,8 +74,19 @@
     libXcursor
     libXi
     libva
+    pipewire
     vulkan-loader
+    stdenv.cc.cc.lib
     wayland
+  ];
+  # Discord dlopens libgstreamer for video playback, and GStreamer loads its elements from these at runtime;
+  # -bad carries the Vulkan/VA decoders, -libav the H.264/AAC decoders
+  gstPlugins = with gst_all_1; [
+    gstreamer
+    gst-plugins-base
+    gst-plugins-good
+    gst-plugins-bad
+    gst-libav
   ];
 in
   stdenv.mkDerivation (finalAttrs: {
@@ -100,7 +114,9 @@ in
       brotli -dc $src | tar -x -C $out/opt/discord-canary --strip-components=1 files
       mkdir -p $out/bin
       makeWrapper $out/opt/discord-canary/bin/discord-phoenix $out/bin/discord-canary \
-        --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath dlopened}
+        --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath (dlopened ++ [gst_all_1.gstreamer gst_all_1.gst-plugins-base])} \
+        --prefix GST_PLUGIN_SYSTEM_PATH_1_0 : ${lib.makeSearchPathOutput "lib" "lib/gstreamer-1.0" gstPlugins} \
+        --prefix GIO_EXTRA_MODULES : ${glib-networking}/lib/gio/modules
       runHook postInstall
     '';
 
