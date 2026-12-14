@@ -7,11 +7,11 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "robloxstudio-mcp";
-  version = "3.6.0";
+  version = "3.7.0";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@chrrxs/robloxstudio-mcp/-/robloxstudio-mcp-${finalAttrs.version}.tgz";
-    hash = "sha256-2E0UES1WTnoHnlr81N01KAv9iAv7drwtwr+6MRQML+8=";
+    hash = "sha256-hzpt8/RIqAxg6VNwmZDGIN/uMNoTfA3D6EozkbEUQEI=";
   };
 
   sourceRoot = "package";
@@ -22,7 +22,7 @@ buildNpmPackage (finalAttrs: {
     cp ${./robloxstudio-mcp-package-lock.json} package-lock.json
   '';
 
-  npmDepsHash = "sha256-3vNZFWtQP50LXId17wvYZTMytDMEVw/DO1ODOS6QjWY=";
+  npmDepsHash = "sha256-x8VrdmEs3qorflXnKAY6Em92cFIYLEU3VttFYUYkRY4=";
 
   # scripts/update.sh regenerates the lockfile (devDependencies stripped, as in postPatch) on each bump
   passthru.npmLock = {
