@@ -36,6 +36,7 @@
   systemd,
   gst_all_1,
   pipewire,
+  addDriverRunpath,
   glib-networking,
   vulkan-loader,
   wayland,
@@ -115,6 +116,7 @@ in
       mkdir -p $out/bin
       makeWrapper $out/opt/discord-canary/bin/discord-phoenix $out/bin/discord-canary \
         --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath (dlopened ++ [gst_all_1.gstreamer gst_all_1.gst-plugins-base])} \
+        --suffix LD_LIBRARY_PATH : ${addDriverRunpath.driverLink}/lib \
         --prefix GST_PLUGIN_SYSTEM_PATH_1_0 : ${lib.makeSearchPathOutput "lib" "lib/gstreamer-1.0" gstPlugins} \
         --prefix GIO_EXTRA_MODULES : ${glib-networking}/lib/gio/modules
       runHook postInstall
