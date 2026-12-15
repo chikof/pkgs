@@ -28,8 +28,8 @@
   sunhook = fetchFromGitHub {
     owner = "sunbird-tools";
     repo = "sunhook";
-    rev = "76bcec8a0327cc9bc8bd3015106879b45590a902";
-    hash = "sha256-h/p1DNJd2gfhzq351GmE03WPmHyIEtfkspYdRi4NB8g=";
+    rev = "0e9d506f05d760444d8c17e5b84c212e55ef365c";
+    hash = "sha256-zhHonhg+MImACE8glsshdjEDnqygTqd9N06eyDOsJgo=";
   };
   # Sunbird hooks one Discord build at a time and its patches fail on a newer one (the canary head moves daily), so it
   # runs the build upstream pins in web/discord.json (`distros.linux-x86_64`), not whatever discord-canary is at.
@@ -48,11 +48,11 @@ in
     src = fetchFromGitHub {
       owner = "sunbird-tools";
       repo = "sunbird";
-      rev = "f5d3c13b336d0e002cf5079dc3b22d51c22dd738";
-      hash = "sha256-FDiPQB1gYlEG5qa2NeLRrVKvbkyc1B0HAiybv5nCp1o=";
+      rev = "635b57c973bbc1cc0122b0184b2c209019bac8d2";
+      hash = "sha256-5X+Rj8jv1NRslK+NZ1IZmyRiGO4VOizCgBMu/APC2pI=";
     };
 
-    cargoHash = "sha256-Dk6WbhI5WCky7Osd8fxU0Pwr03n1d/fSc0XOanozKsA=";
+    cargoHash = "sha256-4to1vfJV3d9C0+16yifcYelP2eYlwOUthnia6q4W+uc=";
     cargoBuildFlags = ["-p" "phoenix-loader"];
 
     # workspace tests cover the Android patcher and UI codecs, not the Linux loader
