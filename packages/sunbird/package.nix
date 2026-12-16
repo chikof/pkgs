@@ -28,31 +28,31 @@
   sunhook = fetchFromGitHub {
     owner = "sunbird-tools";
     repo = "sunhook";
-    rev = "0e9d506f05d760444d8c17e5b84c212e55ef365c";
-    hash = "sha256-zhHonhg+MImACE8glsshdjEDnqygTqd9N06eyDOsJgo=";
+    rev = "728582a3ea921bc6fa11ca270e015eb7ab9f5872";
+    hash = "sha256-hu7tK7YSbHenjsSTvQMwNuf4UwmypnjAXAzG4m9hVus=";
   };
   # Sunbird hooks one Discord build at a time and its patches fail on a newer one (the canary head moves daily), so it
   # runs the build upstream pins in web/discord.json (`distros.linux-x86_64`), not whatever discord-canary is at.
   discord = discord-canary.overrideAttrs (_: {
-    version = "2.0.100825";
+    version = "2.0.101321";
     src = fetchurl {
-      url = "https://development.dl2.discordapp.net/distro/phoenix/development/linux/x64/2.0.100825/full.distro";
-      hash = "sha256-DXwvix5nLvluDtKT46Urf/IEvJfuE2pXh/3+V73aVAI=";
+      url = "https://stable.dl2.discordapp.net/distro/phoenix/stable/linux/x64/2.0.101321/full.distro";
+      hash = "sha256-UMvHljG9H0JvAbd1MzwMLVeapOVlwifYu7X+OMYShXc=";
     };
   });
 in
   rustPlatform.buildRustPackage (finalAttrs: {
     pname = "sunbird";
-    version = "0.1.0-unstable-2026-12-12";
+    version = "0.1.0-unstable-2026-12-16";
 
     src = fetchFromGitHub {
       owner = "sunbird-tools";
       repo = "sunbird";
-      rev = "635b57c973bbc1cc0122b0184b2c209019bac8d2";
-      hash = "sha256-5X+Rj8jv1NRslK+NZ1IZmyRiGO4VOizCgBMu/APC2pI=";
+      rev = "84489321ca2ea32e3fb13b1e03b53d0d4e321c60";
+      hash = "sha256-rjW7UCmJH2jtZUavmCb8r/LcgQSQposQwDTBft0pn+8=";
     };
 
-    cargoHash = "sha256-4to1vfJV3d9C0+16yifcYelP2eYlwOUthnia6q4W+uc=";
+    cargoHash = "sha256-071pNkk2e+vPVlTN3mX2uQ1e/sgsdw6VPWjTCQzV4x0=";
     cargoBuildFlags = ["-p" "phoenix-loader"];
 
     # workspace tests cover the Android patcher and UI codecs, not the Linux loader
