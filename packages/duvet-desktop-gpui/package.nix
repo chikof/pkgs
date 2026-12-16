@@ -44,16 +44,16 @@
 in
   rustPlatform.buildRustPackage (finalAttrs: {
     pname = "duvet-desktop-gpui";
-    version = "0.2.36";
+    version = "0.2.46";
 
     src = fetchFromGitHub {
       owner = "duvetchat";
       repo = "desktop-gpui";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-r3eSIjKKxVu+b4A77RBK+J7cTR4eZ/kDUivgToTf8oY=";
+      hash = "sha256-4aN6CCnfrgZqkGfuyEYobkovO0rI41udM32XXM4/Fxo=";
     };
 
-    cargoHash = "sha256-qED28e94hCJbPq3wGpiJXOqbnnrsQgax4wcyrcc0i2s=";
+    cargoHash = "sha256-5gRNM8RoWotwrZA6emYBOwiqsgwXry5oWNNWGSWzf8A=";
     cargoBuildFlags = ["--bin" "duvet-desktop"];
 
     # tests need a display, the network and the checkout's assets
