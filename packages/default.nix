@@ -6,6 +6,7 @@
   inherit (pkgs) lib;
   # packages that are not plain pkgs.callPackage
   scope = {
+    freehand = pkgs.python3Packages;
     graphify = pkgs.python3Packages;
     headroom = pkgs.python3Packages;
     mcp-for-blender = pkgs.python3Packages;
