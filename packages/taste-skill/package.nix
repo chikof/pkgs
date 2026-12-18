@@ -6,13 +6,13 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "taste-skill";
-  version = "2.5.1";
+  version = "2.6.0";
 
   src = fetchFromGitHub {
     owner = "Leonxlnx";
     repo = "taste-skill";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-7w2pcrS5g3ACXiAoJL3oe+hiVy+aDmUnx3PxeRZ9rVg=";
+    hash = "sha256-n0xFxBLZkwRd5hCZel2gd4DHzhiUtCOwYLrC+s3eJks=";
   };
 
   dontBuild = true;
