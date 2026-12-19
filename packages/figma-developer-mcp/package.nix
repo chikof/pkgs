@@ -8,11 +8,11 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "figma-developer-mcp";
-  version = "0.13.2";
+  version = "0.13.3";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/figma-developer-mcp/-/figma-developer-mcp-${finalAttrs.version}.tgz";
-    hash = "sha256-R15dTXU0UeCHvLQC1nKDFz2XtnHD+f4dRu35y4DXqTo=";
+    hash = "sha256-BFUmamKyYcP2j9ZzzUFOK9F/n15/JooSsYl8EUKwC6Q=";
   };
 
   sourceRoot = "package";
@@ -23,7 +23,7 @@ buildNpmPackage (finalAttrs: {
     cp ${./figma-developer-mcp-package-lock.json} package-lock.json
   '';
 
-  npmDepsHash = "sha256-oukq8aRIy6L317Tgt5ta/YYvQwGHI0jT4wXYmX5Aew8=";
+  npmDepsHash = "sha256-9Bu+T4zPiML9uU/gfP9SETt0jsxFCqPPR1+cT8ohhuo=";
 
   # scripts/update.sh regenerates the lockfile (devDependencies stripped, as in postPatch) on each bump
   passthru.npmLock = {
