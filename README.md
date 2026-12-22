@@ -28,6 +28,7 @@ Custom Nix packages.
 | `blender-mcp`                          | Blender GUI that auto-loads the mcp-for-blender addon           |
 | `symposium`                            | AI the Rust Way: per-crate skills, hooks and MCP for agents     |
 | `symposium-rust-analyzer`              | MCP server exposing rust-analyzer LSP features                  |
+| `opal`                                 | Media player and streaming hub (torrents, IPTV, Plex, Jellyfin) |
 | `sonora`                               | Native, familiar music streaming client                         |
 | `stremio-native`                       | Fast native Stremio client in Rust with an in-process server    |
 | `discord-canary`                       | Discord Canary, the Phoenix client, from Discord's own package  |
