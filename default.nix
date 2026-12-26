@@ -1,5 +1,7 @@
 # Non-flake entry point (nix-update, nix-build). Uses the nixpkgs pinned in flake.lock.
-{system ? builtins.currentSystem}: let
+{
+  system ? builtins.currentSystem,
+}: let
   n = (builtins.fromJSON (builtins.readFile ./flake.lock)).nodes.nixpkgs.locked;
   pkgs =
     import (builtins.fetchTarball {
