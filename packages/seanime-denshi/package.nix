@@ -6,10 +6,10 @@
   maintainers,
 }: let
   pname = "seanime-denshi";
-  version = "3.10.5";
+  version = "3.10.6";
   src = fetchurl {
     url = "https://github.com/5rahim/seanime/releases/download/v${version}/seanime-denshi-${version}_Linux_x86_64.AppImage";
-    hash = "sha256-wOdBXE+4ljKhOjSivMatg2dvjXIcOzfiYyybJnVPkK0=";
+    hash = "sha256-AeNxdJ+mtZluI64s3LjZ8bLfNqKJdu9BffujtKBZu+g=";
   };
   contents = appimageTools.extract {inherit pname version src;};
 in
