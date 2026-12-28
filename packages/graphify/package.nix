@@ -6,7 +6,6 @@
   versionCheckHook,
 }:
 python3Packages.buildPythonApplication (finalAttrs: {
-  __structuredAttrs = true;
   pname = "graphifyy";
   pyproject = true;
 
