@@ -12,13 +12,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "equicord";
-  version = "0-unstable-2026-12-08";
+  version = "0-unstable-2026-12-22";
 
   src = fetchFromGitHub {
     owner = "Equicord";
     repo = "Equicord";
-    rev = "d4e64e006cc0c6172ff1069b598ddb76d9a94441";
-    hash = "sha256-DAy8wFNYT4EAHsZRzT97ceX8XCQ9r+agXxxWC0EJXjo=";
+    rev = "3da8577e4f10acaf1a170c0e4b2bcac9771b7f47";
+    hash = "sha256-GAR28Pln+K0UwvCMCRshZNA7OC7uPGtRVQyaOQrjf30=";
   };
 
   # nixpkgs' pnpm 12.9 cannot parse `<name>:peer` overrides; the lockfile already has their result, so drop them from both files
@@ -30,7 +30,7 @@ stdenv.mkDerivation (finalAttrs: {
     inherit (finalAttrs) pname version src postPatch;
     pnpm = pnpm_12;
     fetcherVersion = 5;
-    hash = "sha256-bqjPMcJ31w77w1H3MuEwVdHBOSKedabpbaKFWmgUVy4=";
+    hash = "sha256-6Troc1IlBiBcO3zL4m6MnkN2oyELUHgRuiwmpoGQNkE=";
   };
 
   nativeBuildInputs = [
