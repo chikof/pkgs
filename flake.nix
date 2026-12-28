@@ -49,6 +49,7 @@
           nix-update
           nodejs
           osv-scanner
+          rust-audit-info
           shellcheck
           zizmor
         ];

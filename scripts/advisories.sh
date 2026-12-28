@@ -15,7 +15,7 @@ nixploit update --provider osv --ecosystem PyPI >&2
 python=$(scripts/attrs.sh python)
 total=0 pkgs=0
 for a in "${attrs[@]}"; do
-  if ! scripts/vulns.sh scan "$a" >"$tmp/$a.json"; then
+  if ! scripts/vulns.sh scan "$a" >"$tmp/scan" || ! scripts/vulns.sh shipped "$a" "$tmp/scan" >"$tmp/$a.json"; then
     echo "::warning::$a: advisory scan failed; not in this digest"
     continue
   fi
@@ -35,7 +35,7 @@ for a in "${attrs[@]}"; do
 done
 {
   if [ "$total" -gt 0 ]; then
-    printf 'Known advisories in what each package ships on main. Those in a lockfile clear when upstream updates the dependency; `scripts/update.sh` and `scripts/promote.sh` block a bump that adds one. Those marked `closure` are Python dependencies from nixpkgs and clear with a nixpkgs bump.\n\n| Package | Advisories |\n| --- | --- |\n'
+    printf 'Known advisories in the packages on main. Those marked `shipped` are in the built package. Those marked with a lockfile may not be: the build does not say what it contains, so every entry counts, including development tools. Both clear when upstream updates the dependency; `scripts/update.sh` and `scripts/promote.sh` block a bump that adds one. Those marked `closure` are Python dependencies from nixpkgs and clear with a nixpkgs bump.\n\n| Package | Advisories |\n| --- | --- |\n'
     sort -rn "$tmp/counts" | while IFS=$'\t' read -r n a; do printf '| `%s` | %s |\n' "$a" "$n"; done
     # an issue body holds 65536 chars (scripts/issue.sh cuts at 60000): list whole packages until the budget is spent
     size=$(wc -c <"$tmp/counts")

@@ -2,6 +2,7 @@
 # Known advisories (osv.dev) in one package's lockfiles or runtime closure.
 #   scripts/vulns.sh scan <attr>             JSON array of {key, ids, package, version, ecosystem, cvss, source}
 #   scripts/vulns.sh closure <attr>          the same array for the Python packages in its closure; needs nixploit on PATH, with its PyPI feed
+#   scripts/vulns.sh shipped <attr> <file>   the scan in <file> without dependencies missing from the built package; needs rust-audit-info on PATH
 #   scripts/vulns.sh introduced <old> <new>  entries of <new> whose advisory key is absent from <old>
 #   scripts/vulns.sh table <file>            markdown table
 # Scans the checked-in npm lockfile (passthru.npmLock) and lockfiles at the top of an unpacked src.
@@ -54,15 +55,31 @@ closure)
   # a dependency can appear once per derivation that builds it
   jq '[.affected[] | {key: .id, ids: [.id], package, version, ecosystem: "PyPI", cvss: (.cvss // "" | tostring), source: "closure"}] | unique' <<<"$json"
   ;;
+shipped)
+  # lockfiles also list dev, test and other-platform dependencies. nixpkgs embeds the crate list in Rust binaries and
+  # npm packages install a node_modules, so those outputs say what is in them; the rest keep every lockfile entry
+  built=$(nix build -f default.nix "$2" --no-link --print-out-paths)
+  mapfile -t outs <<<"$built"
+  inventory=$(
+    find "${outs[@]}" -type f -path '*/node_modules/*' -name package.json \
+      -exec jq -r 'select(type == "object" and .name and .version) | "\(.name)@\(.version)"' {} \; 2>/dev/null
+    find "${outs[@]}" -type f -size +100k -exec sh -c 'rust-audit-info "$1" 2>/dev/null' _ {} \; |
+      jq -r '.packages[] | select(.kind != "build") | "\(.name)@\(.version)"'
+  )
+  if [ -z "$inventory" ]; then cat "$3"; exit 0; fi
+  jq --rawfile inventory <(printf '%s' "$inventory") '
+    (INDEX($inventory | split("\n")[]; .)) as $have
+    | map(select($have["\(.package)@\(.version)"]) | .source = "shipped") | unique_by([.key, .package, .version])' "$3"
+  ;;
 introduced)
   jq -s '(.[0] | map(.key)) as $old | .[1] | map(select(.key as $k | ($old | any(. == $k)) | not))' "$2" "$3"
   ;;
 table)
-  jq -r '"| Advisory | Package | Version | CVSS | Lockfile |", "| --- | --- | --- | --- | --- |",
+  jq -r '"| Advisory | Package | Version | CVSS | Found in |", "| --- | --- | --- | --- | --- |",
     (.[] | "| \(.ids | map("[\(.)](https://osv.dev/vulnerability/\(.))") | join(" ")) | `\(.package)` | \(.version) | \(.cvss) | `\(.source)` |")' "$2"
   ;;
 *)
-  echo "usage: scripts/vulns.sh scan <attr> | closure <attr> | introduced <old.json> <new.json> | table <file.json>" >&2
+  echo "usage: scripts/vulns.sh scan <attr> | closure <attr> | shipped <attr> <scan.json> | introduced <old.json> <new.json> | table <file.json>" >&2
   exit 2
   ;;
 esac
