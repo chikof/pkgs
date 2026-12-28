@@ -1,6 +1,14 @@
 --- a/dist/cli/doctor.js
 +++ b/dist/cli/doctor.js
-@@ -487,6 +487,21 @@
+@@ -1,6 +1,6 @@
+ // cli/doctor.ts — installation health checks.
+ import { execFileSync } from 'node:child_process';
+-import { existsSync, promises as fs, readdirSync, statSync } from 'node:fs';
++import { existsSync, promises as fs, readdirSync, readFileSync, statSync } from 'node:fs';
+ import path from 'node:path';
+ import { args, BUN_BIN_DIR, dryRun, execP, fix, HOME, OMP_BIN, PACKAGE_VERSION, relTime, yes, } from './common.js';
+ import { CODEGRAPH_NPM_LATEST, installedCodegraphVersion } from './codegraph-bundle.js';
+@@ -669,6 +669,21 @@
      walk(base, '');
      return out;
  }
@@ -20,14 +28,14 @@
 +    return file;
 +}
  /** Whether omp's strings still carry Caveman's marker sentence: null = no gap, string = warning; pi unchecked. */
- function subagentMarkerStatus(ompBin) {
+ async function subagentMarkerStatus(ompBin) {
      if (!ompBin)
-@@ -496,7 +511,7 @@
-         const shim = shimCommand(ompBin, ['--version']);
-         haystack =
-             execFileSync(shim.cmd, shim.args, { encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'pipe'] }) +
--                readFileSync(ompBin, 'utf8');
-+                readFileSync(unwrapExec(ompBin), 'utf8');
-     }
-     catch {
+@@ -687,7 +702,7 @@
          // A binary that will not run is the version row's problem, not this one's.
+         return null;
+     }
+-    if (!(await fileContains(ompBin, OMP_SUBAGENT_MARKER))) {
++    if (!(await fileContains(unwrapExec(ompBin), OMP_SUBAGENT_MARKER))) {
+         return `not found in ${path.basename(ompBin)} — Caveman will not reach subagents until OMP_SUBAGENT_MARKER in extensions/shared/session-state.ts is updated`;
+     }
+     return null;

@@ -11,14 +11,14 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "tersio";
-  version = "2.25.23";
+  version = "2.25.31";
 
   # doctor's subagent-marker check greps the file on PATH; Nix wraps omp, so follow the wrapper's exec to the real binary
   patches = [./doctor-follow-wrapper.patch];
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@krtclcdy/tersio/-/tersio-${finalAttrs.version}.tgz";
-    hash = "sha256-yzJarLkU+p6QAbyrhKntcGAiQuIlLmYp6v/AutNzEww=";
+    hash = "sha256-LRP5Yp6ctcjlj3vIYyj4Lm8zah7cSwvf0A5XVd6ou00=";
   };
 
   sourceRoot = "package";
@@ -31,7 +31,7 @@ buildNpmPackage (finalAttrs: {
     cp ${./tersio-package-lock.json} package-lock.json
   '';
 
-  npmDepsHash = "sha256-hglxpj4ScPOt0nDTmj2LuAg76TABPQgOTggK5AUFpoc=";
+  npmDepsHash = "sha256-/AgUd2kvyb/aBEbwR8srbEmUWWlCFtubK4aGGHB8tBw=";
 
   # scripts/update.sh regenerates the lockfile (devDependencies stripped, as in postPatch) on each bump
   passthru.npmLock = {
