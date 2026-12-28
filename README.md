@@ -10,6 +10,7 @@ Custom Nix packages.
 | `aurora-music` | Music player for local files and YouTube Music, with an equalizer, lyrics and shared listening |
 | `bacon-ls` | LSP server exposing cargo/bacon diagnostics for Rust |
 | `blender-mcp` | Blender GUI that loads the mcp-for-blender addon and starts its localhost server |
+| `browse` | MCP server and CLI that let AI agents use your real browser |
 | `claude-wrapped` | Spotify Wrapped style yearly recap of Claude Code usage, as an agent skill |
 | `discord-canary` | Discord Canary, the Phoenix client, from Discord's own package |
 | `duvet-desktop` | Duvet desktop client |
@@ -25,7 +26,6 @@ Custom Nix packages.
 | `headroom` | Context compression proxy for coding agents (tool outputs, logs, files, history) |
 | `jadx-headless-mcp` | Headless jadx MCP server fat JAR used by REA |
 | `kuna` | Kuna decompiler frontend, prebuilt binary |
-| `lightpanda` | Headless browser built from scratch for AI agents and automation (CDP server) |
 | `mcp-for-blender` | MCP server that lets coding agents drive Blender through a bundled addon |
 | `nano-ffmpeg` | ffmpeg made easy |
 | `nixploit` | Vulnerability scanner for Nix closures, against NVD and OSV |
