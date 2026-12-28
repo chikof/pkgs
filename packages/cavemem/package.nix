@@ -53,10 +53,13 @@ stdenv.mkDerivation (finalAttrs: {
 
   buildPhase = ''
     runHook preBuild
+    pnpm --filter cavemem build
+    # that needed the dev toolchain; what gets installed is the CLI with its runtime dependencies only
+    rm -rf node_modules {apps,packages}/*/node_modules
+    pnpm install --filter cavemem --prod --offline --frozen-lockfile --ignore-scripts
     pushd node_modules/better-sqlite3
     node-gyp rebuild
     popd
-    pnpm --filter cavemem build
     runHook postBuild
   '';
 
