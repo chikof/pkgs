@@ -31,6 +31,7 @@ Custom Nix packages.
 | `nixploit` | Vulnerability scanner for Nix closures, against NVD and OSV |
 | `opal` | Media player and streaming hub for torrents, IPTV, anime, Plex and Jellyfin |
 | `penpot-ai-kit` | Penpot AI Kit: agent skills that drive Penpot through its MCP (tokens, components, screens, decks, audits, Figma migration) |
+| `podkit` | Command line and MCP relay for podkit, a self-hosted deployment platform |
 | `rea` | Reverse engineer anything with agents: one MCP for binaries, apps and runtime behavior |
 | `rea-pwndbg` | pwndbg portable build (bundled gdb and python), pinned for REA |
 | `rea-pwntools-python` | Python with the pwntools, pyelftools and unicorn versions REA accepts |
