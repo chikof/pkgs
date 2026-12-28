@@ -3,7 +3,7 @@
   git,
   lib,
   nodejs,
-  pnpm_10,
+  pnpm_12,
   fetchPnpmDeps,
   pnpmConfigHook,
   stdenv,
@@ -21,18 +21,23 @@ stdenv.mkDerivation (finalAttrs: {
     hash = "sha256-DAy8wFNYT4EAHsZRzT97ceX8XCQ9r+agXxxWC0EJXjo=";
   };
 
+  # nixpkgs' pnpm 12.9 cannot parse `<name>:peer` overrides; the lockfile already has their result, so drop them from both files
+  postPatch = ''
+    sed -i -E "/^ +[^ ]+:peer[\"']?: /d" pnpm-workspace.yaml pnpm-lock.yaml
+  '';
+
   pnpmDeps = fetchPnpmDeps {
-    inherit (finalAttrs) pname version src;
-    pnpm = pnpm_10;
-    fetcherVersion = 3;
-    hash = "sha256-+W+itQv+BsB24B+wxKGAXfUikeJxqkDyVSZCXTsE8Ro=";
+    inherit (finalAttrs) pname version src postPatch;
+    pnpm = pnpm_12;
+    fetcherVersion = 5;
+    hash = "sha256-bqjPMcJ31w77w1H3MuEwVdHBOSKedabpbaKFWmgUVy4=";
   };
 
   nativeBuildInputs = [
     git
     nodejs
     pnpmConfigHook
-    pnpm_10
+    pnpm_12
   ];
 
   env = {
