@@ -1,8 +1,10 @@
 {
   lib,
   stdenv,
+  rustPlatform,
   fetchFromGitHub,
-  fetchurl,
+  cmake,
+  pkg-config,
   makeWrapper,
   patchelf,
   alsa-plugins,
@@ -58,11 +60,10 @@
     ];
   };
 in
-  stdenv.mkDerivation (finalAttrs: {
+  rustPlatform.buildRustPackage (finalAttrs: {
     pname = "sonora";
     version = "0.55.1";
 
-    # desktop entry, icons and licences; the release asset is only the binary
     src = fetchFromGitHub {
       owner = "sonorahq";
       repo = "sonora";
@@ -70,25 +71,24 @@ in
       hash = "sha256-z1uSRLshgt4+3B5cDwftmGMu8tbsoLf3lizmazn4kL0=";
     };
 
-    passthru.binary = fetchurl {
-      # gives this fetch a position in this file; nix-update --subpackage rewrites its hash there
-      meta.description = "sonora release binary";
-      url = "https://github.com/sonorahq/sonora/releases/download/v${finalAttrs.version}/sonora-v${finalAttrs.version}-x86_64-unknown-linux-gnu";
-      hash = "sha256-U/2XLn8RXB76U5KAuusbNA/pd9ppGc16Jp4QlsyfQhA=";
-    };
+    cargoHash = "sha256-CryqUqb0foT0/En5eh1Kq+Ac2DE9d4F8nRkkn+R7yYc=";
+    cargoBuildFlags = ["--package" "sonora"];
 
-    passthru.updateArgs = ["--subpackage" "binary"];
+    # NVIDIA on Wayland answers vkCreateSwapchainKHR with SUBOPTIMAL_KHR; wgpu takes that for a lost device and sonora
+    # segfaults while recovering. gfx-rs/wgpu#11337 and #11338, the reason this builds from source: once sonora's wgpu
+    # has them the patch stops applying, and the release binary can come back.
+    # applied in postPatch, not `patches`: it targets the vendored crate
+    postPatch = ''
+      patch -p1 -d "$cargoDepsCopy"/*/wgpu-hal-[0-9]* < ${./wgpu-hal-suboptimal.patch}
+    '';
 
-    nativeBuildInputs = [makeWrapper patchelf];
+    nativeBuildInputs = [cmake pkg-config makeWrapper patchelf];
+    buildInputs = [alsa-lib dbus fontconfig libx11 libxcb libxkbcommon pipewire sqlite];
 
-    dontConfigure = true;
-    dontBuild = true;
-    dontStrip = true;
+    # upstream's Nix build skips them too
+    doCheck = false;
 
-    installPhase = ''
-      runHook preInstall
-
-      install -Dm755 ${finalAttrs.passthru.binary} $out/bin/sonora
+    postInstall = ''
       install -Dm444 assets/linux/sonora.desktop $out/share/applications/sonora.desktop
       install -Dm444 assets/linux/sonora.svg $out/share/icons/hicolor/scalable/apps/sonora.svg
       for icon in assets/linux/icons/hicolor/*/apps/sonora.png; do
@@ -96,15 +96,12 @@ in
         install -Dm444 "$icon" "$out/share/icons/hicolor/$size/apps/sonora.png"
       done
       install -Dm444 COPYING $out/share/licenses/sonora/LICENSE
-
-      runHook postInstall
     '';
 
     # webkitgtk and the GPU/audio stacks are dlopen'd, so they never show up as link-time
     # dependencies and autoPatchelfHook would not find them
     postFixup = ''
       patchelf \
-        --set-interpreter "${stdenv.cc.bintools.dynamicLinker}" \
         --add-rpath "${lib.makeLibraryPath (runtimeLibraries ++ [stdenv.cc.cc.lib])}" \
         "$out/bin/sonora"
       wrapProgram "$out/bin/sonora" \
@@ -122,7 +119,6 @@ in
         ofl
         isc
       ];
-      sourceProvenance = [lib.sourceTypes.binaryNativeCode];
       maintainers = [maintainers.chiko];
       mainProgram = "sonora";
       platforms = ["x86_64-linux"];
