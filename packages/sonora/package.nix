@@ -19,12 +19,14 @@
   libxi,
   libx11,
   libxkbcommon,
+  libpulseaudio,
   pipewire,
   sqlite,
   symlinkJoin,
   vulkan-loader,
   wayland,
   webkitgtk_4_1,
+  writeShellScript,
   maintainers,
 }: let
   runtimeLibraries = [
@@ -59,6 +61,21 @@
       "${alsa-plugins}/lib/alsa-lib"
     ];
   };
+
+  # Soloist, Spotify's own player, is an unfree binary sonora downloads and updates itself once the user sets it up
+  soloistLauncher = writeShellScript "sonora-soloist" ''
+    # its startup check wants a PipeWire client.conf, which NixOS does not put in /etc
+    if [[ $HOME && ! -v PIPEWIRE_CONFIG_DIR && ! -v PIPEWIRE_CONFIG_PREFIX && ! -v PIPEWIRE_CONFIG_NAME ]]; then
+      for config in "''${XDG_CONFIG_HOME:-$HOME/.config}"/pipewire/{client.conf,client.conf.d/*.conf} \
+        "$HOME"/.config/pipewire/{client.conf,client.conf.d/*.conf} \
+        /{etc,usr/share}/pipewire/{client.conf,client.conf.d/*.conf}; do
+        [[ -r $config ]] && break
+      done
+      [[ -r $config ]] || export PIPEWIRE_CONFIG_DIR=${pipewire}/share/pipewire
+    fi
+    exec ${stdenv.cc.bintools.dynamicLinker} \
+      --library-path ${lib.makeLibraryPath [stdenv.cc.cc.lib pipewire libpulseaudio]} "$@"
+  '';
 in
   rustPlatform.buildRustPackage (finalAttrs: {
     pname = "sonora";
@@ -84,6 +101,9 @@ in
 
     nativeBuildInputs = [cmake pkg-config makeWrapper patchelf];
     buildInputs = [alsa-lib dbus fontconfig libx11 libxcb libxkbcommon pipewire sqlite];
+
+    # read at compile time
+    env.SONORA_SOLOIST_LAUNCHER = soloistLauncher;
 
     # upstream's Nix build skips them too
     doCheck = false;
