@@ -11,16 +11,16 @@
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "fallow";
 
-  version = "3.53.0";
+  version = "4.1.0";
 
   src = fetchFromGitHub {
     owner = "fallow-rs";
     repo = "fallow";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-RsoVSiZ7beFVnIz5HKmS9PU/EdayzvBHRMLScFoJDVs=";
+    hash = "sha256-nPABzKL/W+53Ua0ZxnRgAdq1mj1FiGNhFKaErCXGvI8=";
   };
 
-  cargoHash = "sha256-DMMJCMRjEXY8uiOXO/bCAv7BLYWYdmap+HMy/X8YIVI=";
+  cargoHash = "sha256-3U2r00jUFT54hhbOWhroNKXuiYiHY1XGawzKW4h1drk=";
 
   doCheck = false;
 
