@@ -60,21 +60,21 @@
 in
   stdenv.mkDerivation (finalAttrs: {
     pname = "sonora";
-    version = "0.55.1";
+    version = "0.55.2";
 
     # desktop entry, icons and licences; the release asset is only the binary
     src = fetchFromGitHub {
       owner = "sonorahq";
       repo = "sonora";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-z1uSRLshgt4+3B5cDwftmGMu8tbsoLf3lizmazn4kL0=";
+      hash = "sha256-Vq/ucKQ811aIyoa8uhPp8RaTVUhaP6OxsO09jtiX1Sw=";
     };
 
     passthru.binary = fetchurl {
       # gives this fetch a position in this file; nix-update --subpackage rewrites its hash there
       meta.description = "sonora release binary";
       url = "https://github.com/sonorahq/sonora/releases/download/v${finalAttrs.version}/sonora-v${finalAttrs.version}-x86_64-unknown-linux-gnu";
-      hash = "sha256-U/2XLn8RXB76U5KAuusbNA/pd9ppGc16Jp4QlsyfQhA=";
+      hash = "sha256-ra3s1dAIktr3RStCb0GHwunH7ICCm12N+AtHhef87b8=";
     };
 
     passthru.updateArgs = ["--subpackage" "binary"];
