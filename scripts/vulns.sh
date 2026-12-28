@@ -38,6 +38,8 @@ scan)
     [.results[]? | .source.path as $path
      | (if ($path | startswith($tmp)) then $lock else ($path | sub("^/nix/store/[^/]+/"; "src/")) end) as $src
      | .packages[]? | .package as $p
+     # nixpkgs supplies the Python dependencies, not the lockfile
+     | select($p.ecosystem != "PyPI")
      | select(($p.ecosystem == "Go" and ($p.name == "stdlib" or $p.name == "toolchain")) | not)
      | .groups[]?
      | {key: (.ids | sort | join(",")), ids, package: $p.name, version: $p.version,
