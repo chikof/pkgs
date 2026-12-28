@@ -24,9 +24,9 @@ jobs:
       - name: Scan every package
         shell: nix develop -c bash -euo pipefail {0}
         run: |
-          read -r total pkgs < <(scripts/advisories.sh "$RUNNER_TEMP/body.md")
-          if [ "$total" -gt 0 ]; then
-            scripts/issue.sh upsert security advisories "advisories: $total known in $pkgs packages" "$RUNNER_TEMP/body.md"
+          read -r confirmed unconfirmed pkgs < <(scripts/advisories.sh "$RUNNER_TEMP/body.md")
+          if [ "$pkgs" -gt 0 ]; then
+            scripts/issue.sh upsert security advisories "advisories: $confirmed confirmed, $unconfirmed unconfirmed in $pkgs packages" "$RUNNER_TEMP/body.md"
           else
             scripts/issue.sh close security advisories "No known advisories as of $(date -u +%F)."
           fi

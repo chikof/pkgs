@@ -50,26 +50,26 @@ scan)
 closure)
   out=$(nix build -f default.nix "$2" --no-link --print-out-paths | head -n 1)
   rc=0
-  json=$(nixploit scan --json "$out") || rc=$?
+  json=$(nixploit ${NIXPLOIT_CACHE_DIR:+--cache-dir "$NIXPLOIT_CACHE_DIR"} scan --json "$out") || rc=$?
   [ "$rc" -le 1 ] || exit "$rc" # 1 = findings
   # a dependency can appear once per derivation that builds it
   jq '[.affected[] | {key: .id, ids: [.id], package, version, ecosystem: "PyPI", cvss: (.cvss // "" | tostring), source: "closure"}] | unique' <<<"$json"
   ;;
 shipped)
   # lockfiles also list dev, test and other-platform dependencies. nixpkgs embeds the crate list in Rust binaries and
-  # npm packages install a node_modules, so those outputs say what is in them; the rest keep every lockfile entry
+  # npm packages install a node_modules; an ecosystem with neither in the output keeps its lockfile entries
   built=$(nix build -f default.nix "$2" --no-link --print-out-paths)
   mapfile -t outs <<<"$built"
-  inventory=$(
-    find "${outs[@]}" -type f -path '*/node_modules/*' -name package.json \
-      -exec jq -r 'select(type == "object" and .name and .version) | "\(.name)@\(.version)"' {} \; 2>/dev/null
-    find "${outs[@]}" -type f -size +100k -exec sh -c 'rust-audit-info "$1" 2>/dev/null' _ {} \; |
-      jq -r '.packages[] | select(.kind != "build") | "\(.name)@\(.version)"'
-  )
-  if [ -z "$inventory" ]; then cat "$3"; exit 0; fi
-  jq --rawfile inventory <(printf '%s' "$inventory") '
-    (INDEX($inventory | split("\n")[]; .)) as $have
-    | map(select($have["\(.package)@\(.version)"]) | .source = "shipped") | unique_by([.key, .package, .version])' "$3"
+  npm=$(find "${outs[@]}" -type f -path '*/node_modules/*' -name package.json \
+    -exec jq -r 'select(type == "object" and .name and .version) | "\(.name)@\(.version)"' {} \; 2>/dev/null)
+  crates=$(find "${outs[@]}" -type f -size +100k -exec sh -c 'rust-audit-info "$1" 2>/dev/null' _ {} \; |
+    jq -r '.packages[] | select(.kind != "build") | "\(.name)@\(.version)"')
+  jq --rawfile npm <(printf '%s' "$npm") --rawfile crates <(printf '%s' "$crates") '
+    def set: split("\n") | map(select(. != "")) | INDEX(.);
+    {npm: ($npm | set), "crates.io": ($crates | set)} as $have
+    | map(($have[.ecosystem] // {}) as $e
+      | if $e == {} then . elif $e["\(.package)@\(.version)"] then .source = "shipped" else empty end)
+    | unique_by([.key, .package, .version, .source])' "$3"
   ;;
 introduced)
   jq -s '(.[0] | map(.key)) as $old | .[1] | map(select(.key as $k | ($old | any(. == $k)) | not))' "$2" "$3"
