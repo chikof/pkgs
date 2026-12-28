@@ -124,6 +124,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && inputs.attr == ''
     permissions:
       contents: write
+      issues: write
     runs-on: ubuntu-latest
     outputs:
       commit: ${{ steps.lock.outputs.commit }}
@@ -134,7 +135,10 @@ jobs:
       - id: lock
         run: |
           nix flake update
-          if git diff --quiet flake.lock; then echo "flake.lock up to date"; exit 0; fi
+          if git diff --quiet flake.lock; then
+            scripts/issue.sh close update-blocked flake.lock "flake.lock is up to date."
+            exit 0
+          fi
           git commit -qam "flake.lock: update nixpkgs"
           attrs=$(scripts/attrs.sh changed HEAD^ | jq -Rnc '[inputs]')
           git push -q -f origin HEAD:refs/heads/update/nixpkgs
