@@ -3,6 +3,8 @@
   fetchFromGitHub,
   gitMinimal,
   rustPlatform,
+  aws-lc,
+  pkg-config,
   versionCheckHook,
   maintainers,
 }:
@@ -25,6 +27,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
   __structuredAttrs = true;
 
   buildAndTestSubdir = "crates/cli";
+
+  # aws-lc-sys, a dependency since 4.0: nixpkgs tells it to use the system library
+  nativeBuildInputs = [pkg-config];
+  buildInputs = [aws-lc];
 
   nativeCheckInputs = [
     gitMinimal
