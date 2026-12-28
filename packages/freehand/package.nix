@@ -18,14 +18,14 @@
 in
   python3Packages.buildPythonApplication (finalAttrs: {
     pname = "freehand-ai";
-    version = "0.1.5";
+    version = "0.2.1";
     pyproject = true;
 
     src = fetchFromGitHub {
       owner = "microsoft";
       repo = "FreeHand";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-dmyw5A4gMvWS39Z15o/U+H92z6XePCk11onMnrd+0hg=";
+      hash = "sha256-n+oRhY0WNkGKYyriPGnq0i6Kh4jJxECVYbnAVgxsaRc=";
     };
 
     build-system = [python3Packages.setuptools];
