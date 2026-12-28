@@ -43,7 +43,8 @@ stdenv.mkDerivation (finalAttrs: {
     makeWrapper
     python3
     pkg-config
-    node-gyp
+    # its wrapper points at the headers of the Node it was built with
+    (node-gyp.override {nodejs = nodejs_24;})
   ];
 
   buildInputs = [
@@ -53,7 +54,7 @@ stdenv.mkDerivation (finalAttrs: {
   buildPhase = ''
     runHook preBuild
     pushd node_modules/better-sqlite3
-    node-gyp rebuild --nodedir=${nodejs_24}/include/node
+    node-gyp rebuild
     popd
     pnpm --filter cavemem build
     runHook postBuild

@@ -9,7 +9,7 @@
 }:
 # shortcut: x86_64-linux wheel only (Rust _core built by maturin upstream); build from sdist when another platform needs it
 python3Packages.buildPythonApplication (finalAttrs: {
-  pname = "headroom";
+  pname = "headroom-ai";
   version = "0.46.0";
   format = "wheel";
 

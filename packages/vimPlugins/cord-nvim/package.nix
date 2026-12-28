@@ -26,6 +26,9 @@
     # cord depends on nightly features
     RUSTC_BOOTSTRAP = 1;
 
+    # upstream denies warnings, so any lint a newer rustc adds breaks the build
+    env.RUSTFLAGS = "--cap-lints warn";
+
     nativeInstallCheckInputs = [
       versionCheckHook
     ];

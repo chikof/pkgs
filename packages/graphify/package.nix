@@ -7,7 +7,7 @@
 }:
 python3Packages.buildPythonApplication (finalAttrs: {
   __structuredAttrs = true;
-  pname = "graphify";
+  pname = "graphifyy";
   pyproject = true;
 
   version = "0.9.133";

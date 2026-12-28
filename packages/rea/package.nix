@@ -8,6 +8,7 @@
   binwalk,
   unblob,
   util-linux,
+  python3Packages,
   jdk21,
   nodejs_24,
   wireshark-cli,
@@ -28,6 +29,8 @@
   jadx-headless-mcp,
   maintainers,
 }: let
+  # the uefi-firmware-parser in nixpkgs fails its metadata check; drop this once nixos-unstable has NixOS/nixpkgs#607930
+  binwalk' = binwalk.override {uefi-firmware-parser = python3Packages.toPythonApplication python3Packages.uefi-firmware;};
   prlimit = lib.getExe' util-linux "prlimit";
   # every REA tool path must be absolute; defaults only so a caller can still override
   env = {
@@ -35,7 +38,7 @@
     JAVA_HOME = "${jdk21}";
 
     # firmware
-    REA_BINWALK_COMMAND = lib.getExe binwalk;
+    REA_BINWALK_COMMAND = lib.getExe binwalk';
     REA_UNBLOB_COMMAND = lib.getExe unblob;
     REA_FIRMWARE_PRLIMIT_COMMAND = prlimit;
 

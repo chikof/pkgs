@@ -17,7 +17,7 @@
   });
 in
   python3Packages.buildPythonApplication (finalAttrs: {
-    pname = "freehand";
+    pname = "freehand-ai";
     version = "0.1.5";
     pyproject = true;
 

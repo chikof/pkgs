@@ -18,6 +18,9 @@
     inherit src version;
     cargoHash = "sha256-ICmvwqEaSM39+dMWCY3jaUXGrRXvp8xHSYvmT2UWUGE=";
 
+    # upstream denies warnings, so any lint a newer rustc adds breaks the build
+    env.RUSTFLAGS = "--cap-lints warn";
+
     nativeInstallCheckInputs = [versionCheckHook];
     doInstallCheck = true;
 
