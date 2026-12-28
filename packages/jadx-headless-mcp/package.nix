@@ -6,13 +6,14 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "jadx-headless-mcp";
-  # REA pins the JAR to exactly this version
   version = "0.7.1";
 
   src = fetchurl {
     url = "https://github.com/1013503897/jadx-headless-mcp/releases/download/v${finalAttrs.version}/jadx-headless-mcp-${finalAttrs.version}-all.jar";
     hash = "sha256-bl6s9QC2QpK/tzxJeXwZWPbuRGRuQ+hoA5rn/rVz/3U=";
   };
+
+  passthru.noUpdate = "REA verifies this exact version";
 
   dontUnpack = true;
 

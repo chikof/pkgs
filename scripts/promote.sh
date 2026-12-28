@@ -42,9 +42,8 @@ for line in "${prs[@]}"; do
   fi
   if ! nix build -f default.nix "$attr" --no-link -L 2>&1 | tee "$tmp/log"; then
     {
-      printf '`%s` passed its gates when opened but no longer builds on current main.\n\n### Likely cause\n\n' "$title"
+      printf '`%s` passed its gates when opened but no longer builds on current main.\n\n' "$title"
       scripts/hints.sh "$tmp/log"
-      printf '\n### Log (last 80 lines)\n\n```\n%s\n```\n' "$(tail -n 80 "$tmp/log" | sed 's/\x1b\[[0-9;]*m//g')"
     } >"$tmp/body.md"
     reject "$n" "$attr" "$attr: $bump no longer builds on main"
     continue
@@ -67,5 +66,6 @@ for line in "${prs[@]}"; do
   # the push is done; GitHub marks the PR merged asynchronously, so a close that races it is not an error
   [ "$(gh pr view "$n" --json state --jq .state)" = MERGED ] || gh pr close "$n" --comment "Landed in $(git rev-parse HEAD)." || true
   git push -q origin --delete "$ref" 2>/dev/null || true # already deleted by GitHub
+  scripts/cache.sh "$attr"
   echo "$attr: landed $bump"
 done

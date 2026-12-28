@@ -7,14 +7,25 @@ cd "$(dirname "$0")/.."
 out=$1
 shift
 attrs=("$@")
-[ ${#attrs[@]} -gt 0 ] || mapfile -t attrs < <(scripts/list.sh)
+[ ${#attrs[@]} -gt 0 ] || mapfile -t attrs < <(scripts/attrs.sh all)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+PATH=$(nix build -f default.nix nixploit --no-link --print-out-paths)/bin:$PATH
+nixploit update --provider osv --ecosystem PyPI >&2
+python=$(scripts/attrs.sh python)
 total=0 pkgs=0
 for a in "${attrs[@]}"; do
   if ! scripts/vulns.sh scan "$a" >"$tmp/$a.json"; then
     echo "::warning::$a: advisory scan failed; not in this digest"
     continue
+  fi
+  if grep -qxF -- "$a" <<<"$python"; then
+    if scripts/vulns.sh closure "$a" >"$tmp/closure"; then
+      jq -s add "$tmp/$a.json" "$tmp/closure" >"$tmp/merged"
+      mv "$tmp/merged" "$tmp/$a.json"
+    else
+      echo "::warning::$a: closure scan failed; its Python dependencies are not in this digest"
+    fi
   fi
   n=$(jq length "$tmp/$a.json")
   [ "$n" -gt 0 ] || continue
@@ -24,14 +35,14 @@ for a in "${attrs[@]}"; do
 done
 {
   if [ "$total" -gt 0 ]; then
-    printf 'Known advisories in the lockfiles each package ships on main. `scripts/update.sh` and `scripts/promote.sh` block a bump that adds one, so these clear when upstream updates the dependency.\n\n| Package | Advisories |\n| --- | --- |\n'
+    printf 'Known advisories in what each package ships on main. Those in a lockfile clear when upstream updates the dependency; `scripts/update.sh` and `scripts/promote.sh` block a bump that adds one. Those marked `closure` are Python dependencies from nixpkgs and clear with a nixpkgs bump.\n\n| Package | Advisories |\n| --- | --- |\n'
     sort -rn "$tmp/counts" | while IFS=$'\t' read -r n a; do printf '| `%s` | %s |\n' "$a" "$n"; done
     # an issue body holds 65536 chars (scripts/issue.sh cuts at 60000): list whole packages until the budget is spent
     size=$(wc -c <"$tmp/counts")
     sort -rn "$tmp/counts" | while IFS=$'\t' read -r n a; do
       block=$(printf '\n<details><summary><code>%s</code> (%s)</summary>\n\n%s\n\n</details>\n' "$a" "$n" "$(scripts/vulns.sh table "$tmp/$a.json")")
       size=$((size + ${#block}))
-      if [ "$size" -gt 50000 ]; then printf '\nMore in `scripts/vulns.sh scan %s`.\n' "$a"; continue; fi
+      if [ "$size" -gt 50000 ]; then printf '\nToo long to list: `%s`, see `scripts/vulns.sh`.\n' "$a"; continue; fi
       printf '%s\n' "$block"
     done
   fi

@@ -62,6 +62,7 @@ in
     };
 
     meta = {
+      description = "Discord Rich Presence for Neovim";
       homepage = "https://github.com/vyfor/cord.nvim";
       license = lib.licenses.asl20;
       changelog = "https://github.com/vyfor/cord.nvim/releases/tag/v${version}";

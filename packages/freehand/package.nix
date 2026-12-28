@@ -2,16 +2,11 @@
   lib,
   maintainers,
   fetchFromGitHub,
-  buildPythonApplication,
-  setuptools,
+  python3Packages,
   versionCheckHook,
-  prompt-toolkit,
-  rich,
-  anthropic,
-  pillow,
 }: let
   # freehand pins anthropic <2: SDK 2.x changes API-key authentication, which breaks x-api-key endpoints
-  anthropic1 = anthropic.overridePythonAttrs (old: rec {
+  anthropic1 = python3Packages.anthropic.overridePythonAttrs (old: rec {
     version = "1.17.0";
     src = fetchFromGitHub {
       owner = "anthropics";
@@ -21,7 +16,7 @@
     };
   });
 in
-  buildPythonApplication (finalAttrs: {
+  python3Packages.buildPythonApplication (finalAttrs: {
     pname = "freehand";
     version = "0.1.5";
     pyproject = true;
@@ -33,9 +28,9 @@ in
       hash = "sha256-dmyw5A4gMvWS39Z15o/U+H92z6XePCk11onMnrd+0hg=";
     };
 
-    build-system = [setuptools];
+    build-system = [python3Packages.setuptools];
 
-    dependencies = [
+    dependencies = with python3Packages; [
       prompt-toolkit
       rich
       anthropic1

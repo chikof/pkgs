@@ -7,7 +7,6 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "wakaru";
-  # REA accepts ^1.13.0 (verified with 1.14.0)
   version = "1.14.0";
 
   src = fetchurl {
@@ -16,6 +15,8 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   sourceRoot = ".";
+
+  passthru.noUpdate = "REA accepts ^1.13.0, verified with 1.14.0";
 
   nativeBuildInputs = [autoPatchelfHook];
   buildInputs = [stdenv.cc.cc.lib];

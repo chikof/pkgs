@@ -40,4 +40,7 @@ let
     };
   };
 in
-  python.withPackages (ps: [ps.pwntools])
+  (python.withPackages (ps: [ps.pwntools])).overrideAttrs (old: {
+    passthru = (old.passthru or {}) // {noUpdate = "REA verifies this exact version";};
+    meta = old.meta // {description = "Python with the pwntools, pyelftools and unicorn versions REA accepts";};
+  })

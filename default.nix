@@ -3,16 +3,11 @@
   system ? builtins.currentSystem,
 }: let
   n = (builtins.fromJSON (builtins.readFile ./flake.lock)).nodes.nixpkgs.locked;
-  pkgs =
-    import (builtins.fetchTarball {
+in
+  import ./packages.nix (import (builtins.fetchTarball {
       url = "https://github.com/${n.owner}/${n.repo}/archive/${n.rev}.tar.gz";
       sha256 = n.narHash;
     }) {
       inherit system;
       config.allowUnfree = true;
-    };
-in
-  import ./packages {
-    inherit pkgs;
-    maintainers = import ./lib/maintainers.nix;
-  }
+    })

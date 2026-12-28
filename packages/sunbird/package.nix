@@ -111,6 +111,7 @@ in
     ];
 
     passthru.updateArgs = ["--version=branch"];
+    passthru.noCache = "the closure holds Discord's unfree build";
     passthru.postUpdate = ./post-update.sh;
 
     meta = {

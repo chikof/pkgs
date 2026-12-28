@@ -2,42 +2,13 @@
   lib,
   maintainers,
   fetchPypi,
-  buildPythonApplication,
+  python3Packages,
   autoPatchelfHook,
   versionCheckHook,
   stdenv,
-  # core
-  tiktoken,
-  pydantic,
-  litellm,
-  click,
-  rich,
-  opentelemetry-api,
-  ast-grep-cli,
-  pyyaml,
-  tomlkit,
-  truststore,
-  hf-xet,
-  filelock,
-  # proxy extra (`headroom proxy`, `headroom wrap`, MCP server)
-  fastapi,
-  uvicorn,
-  orjson,
-  httpx,
-  h2,
-  openai,
-  mcp,
-  starlette,
-  magika,
-  zstandard,
-  websockets,
-  onnxruntime,
-  transformers,
-  watchdog,
-  sqlite-vec,
 }:
 # shortcut: x86_64-linux wheel only (Rust _core built by maturin upstream); build from sdist when another platform needs it
-buildPythonApplication (finalAttrs: {
+python3Packages.buildPythonApplication (finalAttrs: {
   pname = "headroom";
   version = "0.46.0";
   format = "wheel";
@@ -62,7 +33,7 @@ buildPythonApplication (finalAttrs: {
 
   passthru.updateArgs = ["--url=https://github.com/headroomlabs-ai/headroom"];
 
-  dependencies = [
+  dependencies = with python3Packages; [
     tiktoken
     pydantic
     litellm
@@ -75,6 +46,7 @@ buildPythonApplication (finalAttrs: {
     truststore
     hf-xet
     filelock
+    # proxy extra (`headroom proxy`, `headroom wrap`, MCP server)
     fastapi
     uvicorn
     orjson

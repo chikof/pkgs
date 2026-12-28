@@ -16,7 +16,7 @@
   duvet-server = rustPlatform.buildRustPackage {
     pname = "duvet";
     inherit src version;
-    cargoLock.lockFile = src + "/Cargo.lock";
+    cargoHash = "sha256-ICmvwqEaSM39+dMWCY3jaUXGrRXvp8xHSYvmT2UWUGE=";
 
     nativeInstallCheckInputs = [versionCheckHook];
     doInstallCheck = true;
@@ -42,9 +42,16 @@ in
       "duvet.api.log.file"
     ];
 
-    passthru = {inherit duvet-server;};
+    passthru = {
+      # cargoHash lives on the server; scripts/update.sh bumps it as a subpackage
+      updateArgs = ["--subpackage" "duvet-server"];
+
+      # nix-update --subpackage resolves this
+      inherit duvet-server;
+    };
 
     meta = {
+      description = "Duvet Rich Presence for Neovim";
       homepage = "https://github.com/chikof/duvet.nvim";
       license = lib.licenses.asl20;
       maintainers = [maintainers.chiko];

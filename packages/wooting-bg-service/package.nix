@@ -6,8 +6,8 @@
 }: let
   pname = "wooting-bg-service";
   # Beta release that pairs with Wootility 5.5 (App Linking, OBS/Discord integrations). The API has
-  # no version list and no metadata page, only this installer redirect, so the attr is excluded from
-  # nix-update in scripts/list.sh and version and hash are bumped by hand:
+  # no version list and no metadata page, only this installer redirect, so version
+  # and hash are bumped by hand:
   #   curl -sL 'https://api.wooting.io/public/bg-service/download-installer?target=linux' -o app.AppImage
   #   nix hash file app.AppImage
   version = "0.6.2-beta.0";
@@ -20,8 +20,7 @@ in
   appimageTools.wrapType2 {
     inherit pname version src;
 
-    # The download URL is a versioned installer behind a redirect and the API exposes no version list,
-    # so nix-update cannot follow it; scripts/list.sh excludes this attr from the update matrix.
+    passthru.noUpdate = "the Wooting API has no version list, only an installer redirect";
 
     extraInstallCommands = ''
       install -Dm444 "${contents}/usr/share/applications/Wooting Background Service.desktop" \

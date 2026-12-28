@@ -7,10 +7,6 @@
   fetchPnpmDeps,
   pnpmConfigHook,
   stdenv,
-  discord,
-  discord-ptb,
-  discord-canary,
-  discord-development,
   maintainers,
   buildWebExtension ? false,
 }:
@@ -65,13 +61,7 @@ stdenv.mkDerivation (finalAttrs: {
     runHook postInstall
   '';
 
-  passthru = {
-    updateArgs = ["--version=branch"];
-
-    tests = lib.genAttrs' [discord discord-ptb discord-canary discord-development] (
-      p: lib.nameValuePair p.pname p.tests.withEquicord
-    );
-  };
+  passthru.updateArgs = ["--version=branch"];
 
   meta = {
     description = "Other cutest Discord client mod";

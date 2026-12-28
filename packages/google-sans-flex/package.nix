@@ -25,6 +25,8 @@ in
       })
     ];
 
+    passthru.noUpdate = "pinned to a google/fonts monorepo commit, which nix-update cannot follow";
+
     dontUnpack = true;
     dontBuild = true;
 

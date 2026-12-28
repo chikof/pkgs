@@ -16,55 +16,59 @@ on:
 concurrency: update
 
 permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+  contents: read
 
 env:
   SOAK_DAYS: ${{ inputs.soak_days || '3' }}
   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  GIT_AUTHOR_NAME: github-actions[bot]
+  GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+  GIT_COMMITTER_NAME: github-actions[bot]
+  GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
 
+defaults:
+  run:
+    shell: bash
+
+# Every job starts from the dispatched ref and its commits end up on main, so nothing runs from another branch.
 jobs:
-  list:
+  plan:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
-      attrs: ${{ steps.list.outputs.attrs }}
+      attrs: ${{ steps.plan.outputs.attrs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
-      - id: list
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/nix
+      - id: plan
         env:
           ATTR_INPUT: ${{ inputs.attr }}
         run: |
-          if [ -n "$ATTR_INPUT" ]; then list=$ATTR_INPUT; else list=$(nix develop -c scripts/list.sh updatable); fi
-          echo "attrs=$(jq -R -s -c 'split("\n") | map(select(. != ""))' <<<"$list")" >> "$GITHUB_OUTPUT"
+          if [ -n "$ATTR_INPUT" ]; then list=$ATTR_INPUT; else list=$(scripts/attrs.sh updatable); fi
+          echo "attrs=$(jq -Rnc '[inputs]' <<<"$list")" >> "$GITHUB_OUTPUT"
 
   # one job per package: bump, build, scan; a passing bump becomes a PR, a failing one an issue
   package:
-    needs: list
+    name: ${{ matrix.attr }}
+    needs: plan
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        attr: ${{ fromJSON(needs.list.outputs.attrs) }}
+        attr: ${{ fromJSON(needs.plan.outputs.attrs) }}
     env:
       ATTR: ${{ matrix.attr }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
-        with:
-          github_access_token: ${{ secrets.GITHUB_TOKEN }}
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
-        if: vars.CACHIX_CACHE != ''
-        with:
-          name: ${{ vars.CACHIX_CACHE }}
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-          # duvet-desktop is unfree: never publish it to a public cache
-          pushFilter: duvet-desktop
-      - run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 # zizmor: ignore[artipacked] this job pushes
+      - uses: ./.github/actions/nix
       # an open PR lands (or is closed) before a newer version is tried, so every shipped version soaks
       - id: pending
         run: echo "pr=$(gh pr list --head "update/$ATTR" --state open --json url --jq '.[0].url // ""')" >> "$GITHUB_OUTPUT"
@@ -86,7 +90,7 @@ jobs:
           updated)
             git push -q -f origin "HEAD:refs/heads/update/$ATTR"
             {
-              echo "Lands on the first daily run at least $SOAK_DAYS days after this commit, if it still builds on main and no advisories new to this version were published. To hold \`$ATTR\`, add it to the exclusion regex in \`scripts/list.sh\` and close this PR."
+              echo "Lands on the first daily run at least $SOAK_DAYS days after this commit, if it still builds on main and no advisories new to this version were published. To hold \`$ATTR\`, set \`passthru.noUpdate\` in its package.nix and close this PR."
               echo
               cat "$report"
             } > "$RUNNER_TEMP/pr.md"
@@ -109,80 +113,75 @@ jobs:
             exit 1
             ;;
           esac
+      - name: Push to the binary cache
+        if: steps.update.outputs.status == 'updated'
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: scripts/cache.sh "$ATTR"
 
-  # nixpkgs bump: lands only if every package still builds; otherwise one issue lists what broke
-  flake-lock:
-    if: inputs.attr == ''
+  # nixpkgs bump: committed to a branch, built one job per package, landed below only if all of them pass
+  lock:
+    if: github.ref == 'refs/heads/main' && inputs.attr == ''
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.lock.outputs.commit }}
+      attrs: ${{ steps.lock.outputs.attrs }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
-        with:
-          github_access_token: ${{ secrets.GITHUB_TOKEN }}
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
-        if: vars.CACHIX_CACHE != ''
-        with:
-          name: ${{ vars.CACHIX_CACHE }}
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-          # duvet-desktop is unfree: never publish it to a public cache
-          pushFilter: duvet-desktop
-      - run: nix flake update
-      - name: Build everything against the new nixpkgs, then push
-        shell: nix develop -c bash -euo pipefail {0}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 # zizmor: ignore[artipacked] this job pushes
+      - uses: ./.github/actions/nix
+      - id: lock
         run: |
+          nix flake update
           if git diff --quiet flake.lock; then echo "flake.lock up to date"; exit 0; fi
-          # rea pulls ghidra, chromium, jdk...: the runner disk is too small without this; freeing it takes ~100s, so only when building
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
-          broken=()
-          for a in $(scripts/list.sh); do
-            if ! nix build -L --no-link ".#legacyPackages.x86_64-linux.$a" 2>&1 | tee "$RUNNER_TEMP/log"; then
-              broken+=("$a")
-              {
-                printf '### `%s`\n\n' "$a"
-                scripts/hints.sh "$RUNNER_TEMP/log"
-                printf '\n```\n%s\n```\n\n' "$(tail -n 40 "$RUNNER_TEMP/log" | sed 's/\x1b\[[0-9;]*m//g')"
-              } >> "$RUNNER_TEMP/report.md"
-            fi
-          done
-          if [ ${#broken[@]} -gt 0 ]; then
-            scripts/issue.sh upsert update-blocked flake.lock "flake.lock: nixpkgs update breaks ${broken[*]}" "$RUNNER_TEMP/report.md"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -qam "flake.lock: update nixpkgs"
-          for i in 1 2 3 4 5; do
-            if git pull -q --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
-              scripts/issue.sh close update-blocked flake.lock "nixpkgs update landed."
-              exit 0
-            fi
-            sleep $((RANDOM % 10 + 2))
-          done
-          exit 1
+          attrs=$(scripts/attrs.sh changed HEAD^ | jq -Rnc '[inputs]')
+          git push -q -f origin HEAD:refs/heads/update/nixpkgs
+          echo "attrs=$attrs" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-  # after package and flake-lock, so writes to main never race
-  promote:
-    needs: [package, flake-lock]
-    if: ${{ !cancelled() }}
+  lock-build:
+    needs: lock
+    if: needs.lock.outputs.commit != ''
+    uses: ./.github/workflows/build.yml
+    with:
+      attrs: ${{ needs.lock.outputs.attrs }}
+      ref: ${{ needs.lock.outputs.commit }}
+      report: true
+    secrets:
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+  # the only job that writes to main
+  land:
+    needs: [package, lock, lock-build]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    permissions:
+      actions: write # land-lock.sh dispatches ci.yml
+      contents: write
+      pull-requests: write
+      issues: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 # zizmor: ignore[artipacked] this job pushes
         with:
           fetch-depth: 0
-      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+      - uses: ./.github/actions/nix
+      - if: needs.lock.outputs.commit != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          github_access_token: ${{ secrets.GITHUB_TOKEN }}
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
-        if: vars.CACHIX_CACHE != ''
-        with:
-          name: ${{ vars.CACHIX_CACHE }}
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-          # duvet-desktop is unfree: never publish it to a public cache
-          pushFilter: duvet-desktop
-      - run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          pattern: report-*
+          path: ${{ runner.temp }}/reports
+          merge-multiple: true
+      - name: Land the nixpkgs bump
+        if: needs.lock.outputs.commit != ''
+        env:
+          COMMIT: ${{ needs.lock.outputs.commit }}
+          ATTRS: ${{ needs.lock.outputs.attrs }}
+        run: scripts/land-lock.sh "$COMMIT" "$ATTRS" "$RUNNER_TEMP/reports"
       - name: Land soaked update PRs
+        if: ${{ !cancelled() }}
         env:
           ATTR_INPUT: ${{ inputs.attr }}
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
         run: nix develop -c scripts/promote.sh

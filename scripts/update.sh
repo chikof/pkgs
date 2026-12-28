@@ -6,6 +6,7 @@
 #   updateArgs = [ ... ]  extra nix-update args (--version=branch, --version-regex=..., --subpackage ...)
 #   postUpdate = ./script.sh  run after the bump as `bash script.sh <new src> <package.nix>`, to rewrite hand-pinned values
 #   updateCommand = ./update.sh  replaces nix-update for sources it cannot follow: run as `bash update.sh <package.nix>`, it rewrites version and hash itself
+#   noUpdate = "<reason>"  never updated automatically
 #   npmLock = { file; jq; } checked-in package-lock.json, regenerated from the new tarball after the bump
 #
 # Env (all optional):
@@ -16,6 +17,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 attr=$1
+pkgfile=packages/${attr//.//}/package.nix
 [ -z "$(git status --porcelain)" ] || { echo "working tree dirty; commit or stash first" >&2; exit 1; }
 ev() { nix eval --json -f default.nix "$attr" --apply "p: $1"; }
 srcpath() { if [ "$(ev 'p ? src')" = true ]; then nix build -f default.nix "$attr.src" --no-link --print-out-paths; fi; }
@@ -25,7 +27,8 @@ log=$tmp/log
 : >"$log"
 report=${UPDATE_REPORT:-${TMPDIR:-/tmp}/update-$attr.md}
 old=$(ev 'p.version' | jq -r .)
-new=$old stage= oldsrc= newsrc=
+oldout=$(ev 'p.outPath' | jq -r .)
+new=$old stage='' oldsrc='' newsrc=''
 
 finish() { printf 'status=%s\nold=%s\nnew=%s\nstage=%s\n' "$1" "$old" "$new" "$stage" >>"${UPDATE_RESULT:-/dev/null}"; }
 
@@ -63,7 +66,7 @@ manifest_diff() {
 fail() {
   {
     summary
-    printf '\nFailed at stage `%s`.\n\n### Likely cause\n\n' "$stage"
+    printf '\nFailed at stage `%s`.\n\n' "$stage"
     if [ "$stage" = vuln ] && [ -s "$tmp/intro.json" ]; then
       printf 'This version adds advisories that %s does not have:\n\n' "$old"
       scripts/vulns.sh table "$tmp/intro.json"
@@ -73,7 +76,6 @@ fail() {
     local d
     d=$(manifest_diff)
     [ -z "$d" ] || printf '\n### Upstream manifest changes\n\n```diff\n%s\n```\n' "$d"
-    printf '\n### Log (last 80 lines)\n\n```\n%s\n```\n' "$(tail -n 80 "$log" | sed 's/\x1b\[[0-9;]*m//g')"
   } >"$report"
   finish failed
   echo "$attr: $old -> $new failed at $stage; report: $report" >&2
@@ -85,14 +87,11 @@ oldsrc=$(srcpath)
 scripts/vulns.sh scan "$attr" >"$tmp/old.json" 2>>"$log" || fail
 
 stage=update
-# nix-update merges patches with `import <nixpkgs>`; CI has no NIX_PATH
-NIX_PATH=nixpkgs=$(nix eval --impure --raw --expr 'let n = (builtins.fromJSON (builtins.readFile ./flake.lock)).nodes.nixpkgs.locked; in builtins.fetchTarball { url = "https://github.com/${n.owner}/${n.repo}/archive/${n.rev}.tar.gz"; sha256 = n.narHash; }')
-export NIX_PATH
 mapfile -t args < <(ev 'p.updateArgs or []' | jq -r '.[]')
 lock=$(ev 'p.npmLock or null')
 script=$(ev 'p.updateCommand or ""' | jq -r .)
 if [ -n "$script" ]; then
-  bash "$script" "packages/$attr/package.nix" 2>&1 | tee -a "$log" || fail
+  bash "$script" "$pkgfile" 2>&1 | tee -a "$log" || fail
 elif [ "$lock" = null ]; then
   nix-update -f default.nix "$attr" "${args[@]}" 2>&1 | tee -a "$log" || fail
 else
@@ -125,7 +124,7 @@ fi
 # (grompt has one called "oficial"), so keep the base we already had and only take the date.
 if [[ $old == *-unstable-* && $(ev 'p.version' | jq -r .) == *-unstable-* ]]; then
   base=${old%%-unstable-*}
-  git diff --name-only -- 'packages/*.nix' 'packages/**/*.nix' | xargs -r sed -i -E "s/(version = \")[^\"]*(-unstable-[0-9-]+\")/\1$base\2/"
+  sed -i -E "s/(version = \")[^\"]*(-unstable-[0-9-]+\")/\1$base\2/" "$pkgfile"
 fi
 new=$(ev 'p.version' | jq -r .)
 if git diff --quiet -- packages; then
@@ -139,7 +138,6 @@ newsrc=$(srcpath)
 hook=$(ev 'p.postUpdate or ""' | jq -r .)
 if [ -n "$hook" ]; then
   stage=postUpdate
-  pkgfile=$(git diff --name-only -- packages | grep '/package\.nix$' | head -n 1)
   bash "$hook" "$newsrc" "$pkgfile" 2>&1 | tee -a "$log" || fail
 fi
 
@@ -152,8 +150,13 @@ scripts/vulns.sh introduced "$tmp/old.json" "$tmp/new.json" >"$tmp/intro.json"
 [ "$(jq length "$tmp/intro.json")" -eq 0 ] || fail
 
 stage=
+newout=$(ev 'p.outPath' | jq -r .)
 {
   summary
+  # only when the old build is here or in the binary cache: not worth building for a diff
+  if nix-store -r "$oldout" >/dev/null 2>&1; then
+    printf '\n### Closure changes\n\n```\n%s\n```\n' "$(dix diff --color never "$oldout" "$newout" | tail -n +4 | head -n 100)"
+  fi
   if [ "$(jq length "$tmp/new.json")" -gt 0 ]; then
     printf '\n### Known advisories (none new in this version)\n\n'
     scripts/vulns.sh table "$tmp/new.json"

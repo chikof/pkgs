@@ -12,57 +12,49 @@
     systems,
     ...
   }: let
-    forAllSystems = nixpkgs.lib.genAttrs (import systems);
-    # duvet-desktop has no licence file upstream, so it is unfree
-    pkgsFor = system:
-      import nixpkgs {
-        inherit system;
-        config.allowUnfree = true;
-      };
-    maintainers = import ./lib/maintainers.nix;
+    inherit (nixpkgs) lib;
+    forAllSystems = f:
+      lib.genAttrs (import systems) (system:
+        f system (import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        }));
   in {
-    lib = {inherit maintainers;};
+    lib.maintainers = import ./lib/maintainers.nix;
 
-    packages = forAllSystems (system:
-      nixpkgs.lib.filterAttrs (_: nixpkgs.lib.isDerivation)
-      (import ./packages {
-        pkgs = pkgsFor system;
-        inherit maintainers;
-      }));
+    # everything, nested sets (vimPlugins) included; scripts/ and CI read this one
+    legacyPackages = forAllSystems (_: import ./packages.nix);
 
-    # nested sets (vimPlugins) are invalid under `packages`; scripts/ and CI use this to reach them
-    legacyPackages = forAllSystems (system: let
-      pkgs = pkgsFor system;
+    # `packages` may hold only derivations, and only those that support the system
+    packages = forAllSystems (system: pkgs:
+      lib.filterAttrs (_: p: lib.isDerivation p && lib.meta.availableOn pkgs.stdenv.hostPlatform p)
+      self.legacyPackages.${system});
+
+    checks = forAllSystems (system: _: self.packages.${system} // self.legacyPackages.${system}.vimPlugins);
+
+    overlays.default = _: prev: let
+      packages = import ./packages.nix prev;
     in
-      self.packages.${system}
-      // {vimPlugins = import ./packages/vim-plugins {inherit pkgs maintainers;};});
+      packages // {vimPlugins = prev.vimPlugins // packages.vimPlugins;};
 
-    overlays.default = final: prev:
-      import ./packages {
-        pkgs = prev;
-        inherit maintainers;
-      };
+    formatter = forAllSystems (_: pkgs: pkgs.alejandra);
 
-    formatter = forAllSystems (system: (pkgsFor system).alejandra);
-
-    devShells = forAllSystems (system: let
-      pkgs = pkgsFor system;
-    in {
+    devShells = forAllSystems (_: pkgs: {
       default = pkgs.mkShell {
         packages = with pkgs; [
+          actionlint
           alejandra
+          dix
           jq
           nix-update
           nodejs
           osv-scanner
+          shellcheck
+          zizmor
         ];
+        # nix-update merges patches with `import <nixpkgs>`
+        NIX_PATH = "nixpkgs=${nixpkgs}";
       };
     });
-
-    checks = forAllSystems (system:
-      nixpkgs.lib.mapAttrs' (name: pkg:
-        nixpkgs.lib.nameValuePair "package-${name}" pkg)
-      (self.packages.${system}
-        // {inherit (self.legacyPackages.${system}.vimPlugins) cord-nvim;}));
   };
 }

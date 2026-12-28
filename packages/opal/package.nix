@@ -50,7 +50,7 @@ in
       hash = "sha256-ySaDjEv9h7gKDv6dh4SLnhXVRZMTkhUH56MJ5hiS2q4=";
     };
 
-    passthru.updateArgs = ["--subpackage" "binary"];
+    passthru.updateArgs = ["--subpackage" "binary" "--version-regex=v([0-9.]+)"];
 
     nativeBuildInputs = [autoPatchelfHook makeWrapper pkg-config];
 

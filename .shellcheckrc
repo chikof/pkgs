@@ -1,0 +1,2 @@
+# markdown backticks and nix ${} inside single quotes are literal on purpose
+disable=SC2016

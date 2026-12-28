@@ -1,66 +1,57 @@
 name: ci
 
+# Not on pull_request: GitHub holds those runs for approval on the bot's update PRs, which update.yml already built.
 on:
   push:
-    branches: [main]
-  pull_request:
-  workflow_call:
+    branches-ignore: ["update/**"]
   workflow_dispatch:
 
+# a newer push replaces the run of a branch, but never one of main: each main run builds only what its own push changed
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
-      - name: Format
-        run: nix develop -c alejandra --check .
-      - name: Flake
-        run: nix flake check --no-build
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/nix
+      - run: nix develop -c scripts/check.sh
 
-  # only attrs whose derivation differs from the base are built; an unknown base (new branch, dispatch) builds all
-  list:
+  # main compares with what it was before the push, a branch with where it left main; a dispatch builds everything
+  plan:
     runs-on: ubuntu-latest
     outputs:
-      attrs: ${{ steps.list.outputs.attrs }}
+      attrs: ${{ steps.plan.outputs.attrs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           fetch-depth: 0
-      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
-      - id: list
+      - uses: ./.github/actions/nix
+      - id: plan
+        shell: bash
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BEFORE: ${{ github.event.before }}
         run: |
-          list=$(nix develop -c scripts/changed.sh "$BASE")
-          echo "attrs=$(jq -R -s -c 'split("\n") | map(select(. != ""))' <<<"$list")" >> "$GITHUB_OUTPUT"
+          case $GITHUB_EVENT_NAME:$GITHUB_REF_NAME in
+            push:main) base=$BEFORE ;;
+            push:*) base=$(git merge-base origin/main HEAD) ;;
+            *) base= ;;
+          esac
+          attrs=$(scripts/attrs.sh changed "$base" | jq -Rnc '[inputs]')
+          echo "attrs=$attrs" | tee -a "$GITHUB_OUTPUT"
 
   build:
-    needs: list
-    if: needs.list.outputs.attrs != '[]'
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        attr: ${{ fromJSON(needs.list.outputs.attrs) }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
-        if: vars.CACHIX_CACHE != ''
-        with:
-          name: ${{ vars.CACHIX_CACHE }}
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-          # duvet-desktop is unfree: never publish it to a public cache
-          pushFilter: duvet-desktop
-      # rea pulls ghidra, chromium, jdk...: the runner disk is too small without this; freeing it takes ~100s, so only for rea
-      - name: Free disk
-        if: startsWith(matrix.attr, 'rea')
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
-      # flake output, so a broken flake wiring fails here too
-      - name: Build
-        run: nix build -L --no-link ".#legacyPackages.x86_64-linux.${{ matrix.attr }}"
+    needs: plan
+    uses: ./.github/workflows/build.yml
+    with:
+      attrs: ${{ needs.plan.outputs.attrs }}
+    secrets:
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Likely causes of a failed update or build, as markdown bullets.  usage: scripts/hints.sh <log>
+# Markdown report of a failed update or build: likely causes, then the end of the log.  usage: scripts/hints.sh <log>
 set -euo pipefail
 hints=(
   'Could not find a url in the derivations src|Please specify the version'
-  'nix-update cannot find new versions for this src. Set `passthru.updateArgs` (`--url=<upstream repo>`, `--version-regex=...`) or add the attr to the exclusion regex in `scripts/list.sh`.'
+  'nix-update cannot find new versions for this src. Set `passthru.updateArgs` (`--url=<upstream repo>`, `--version-regex=...`) or set `passthru.noUpdate = "<reason>"`.'
   'returned error: 404|HTTP error 404'
   'A download returned 404: the release asset is missing or was renamed upstream. Assets of a release published minutes ago may not exist yet; the next run retries.'
   'hash mismatch in fixed-output derivation'
@@ -16,6 +16,10 @@ hints=(
   'A `substituteInPlace --replace-fail` pattern no longer matches: upstream changed that file; update the pattern.'
   'Hunk #[0-9]+ FAILED|can.t find file to patch|Reversed \(or previously applied\) patch'
   'A local patch no longer applies. Drop it if upstream merged the fix, otherwise rebase it.'
+  'No package metadata was found for'
+  'nixpkgs requires `pname` to be the Python project name: set it to the `name` in pyproject.toml.'
+  'implied by `#\[deny\(warnings\)\]`'
+  'Upstream denies warnings and the new rustc has one more. Set `env.RUSTFLAGS = "--cap-lints warn"` until upstream fixes it.'
   'requires rustc [0-9]'
   'Upstream raised its minimum Rust version above the rustc in nixpkgs.'
   'go.mod requires go >='
@@ -37,8 +41,9 @@ hints=(
   'is marked as (insecure|broken)'
   'A nixpkgs dependency is marked insecure or broken.'
   'No space left on device'
-  'The CI runner ran out of disk: add the "Free disk" step to this job.'
+  'The CI runner ran out of disk: add the attr to the "Free disk" step in `.github/workflows/build.yml`.'
 )
+printf '### Likely cause\n\n'
 found=
 for ((i = 0; i < ${#hints[@]}; i += 2)); do
   if grep -qE -- "${hints[i]}" "$1"; then
@@ -47,3 +52,4 @@ for ((i = 0; i < ${#hints[@]}; i += 2)); do
   fi
 done
 [ -n "$found" ] || echo "- No known pattern matched; read the log below."
+printf '\n### Log (last 80 lines)\n\n```\n%s\n```\n' "$(tail -n 80 "$1" | sed 's/\x1b\[[0-9;]*m//g')"

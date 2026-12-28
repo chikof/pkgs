@@ -37,6 +37,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   '';
 
   passthru = {
+    noUpdate = "REA verifies this exact version";
     gdb = "${finalAttrs.finalPackage}/share/pwndbg/bin/gdb";
     gdbinit = "${finalAttrs.finalPackage}/share/pwndbg/gdbinit.py";
     venv = "${finalAttrs.finalPackage}/share/pwndbg";

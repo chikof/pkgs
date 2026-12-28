@@ -28,6 +28,7 @@ in
       export DISABLE_TELEMETRY=true
       exec blender "$@" --python ${startServer}
     '';
+    passthru.noUpdate = "a launcher with no version of its own; it follows mcp-for-blender";
     meta = {
       description = "Blender GUI that loads the mcp-for-blender addon and starts its localhost server";
       license = lib.licenses.mit;

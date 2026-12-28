@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Known advisories (osv.dev) in one package's lockfiles.
+# Known advisories (osv.dev) in one package's lockfiles or runtime closure.
 #   scripts/vulns.sh scan <attr>             JSON array of {key, ids, package, version, ecosystem, cvss, source}
+#   scripts/vulns.sh closure <attr>          the same array for the Python packages in its closure; needs nixploit on PATH, with its PyPI feed
 #   scripts/vulns.sh introduced <old> <new>  entries of <new> whose advisory key is absent from <old>
 #   scripts/vulns.sh table <file>            markdown table
 # Scans the checked-in npm lockfile (passthru.npmLock) and lockfiles at the top of an unpacked src.
-# Python dependencies come from nixpkgs and are not covered here.
+# Python dependencies come from nixpkgs, so a package bump cannot fix them: `closure` is for the weekly digest, not a gate.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case $1 in
@@ -43,6 +44,14 @@ scan)
         ecosystem: $p.ecosystem, cvss: (.max_severity // ""), source: $src}]
     | unique_by([.key, .package, .version, .source])' "$tmp/osv.json"
   ;;
+closure)
+  out=$(nix build -f default.nix "$2" --no-link --print-out-paths | head -n 1)
+  rc=0
+  json=$(nixploit scan --json "$out") || rc=$?
+  [ "$rc" -le 1 ] || exit "$rc" # 1 = findings
+  # a dependency can appear once per derivation that builds it
+  jq '[.affected[] | {key: .id, ids: [.id], package, version, ecosystem: "PyPI", cvss: (.cvss // "" | tostring), source: "closure"}] | unique' <<<"$json"
+  ;;
 introduced)
   jq -s '(.[0] | map(.key)) as $old | .[1] | map(select(.key as $k | ($old | any(. == $k)) | not))' "$2" "$3"
   ;;
@@ -51,7 +60,7 @@ table)
     (.[] | "| \(.ids | map("[\(.)](https://osv.dev/vulnerability/\(.))") | join(" ")) | `\(.package)` | \(.version) | \(.cvss) | `\(.source)` |")' "$2"
   ;;
 *)
-  echo "usage: scripts/vulns.sh scan <attr> | introduced <old.json> <new.json> | table <file.json>" >&2
+  echo "usage: scripts/vulns.sh scan <attr> | closure <attr> | introduced <old.json> <new.json> | table <file.json>" >&2
   exit 2
   ;;
 esac

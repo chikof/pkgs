@@ -2,19 +2,10 @@
   lib,
   maintainers,
   fetchFromGitHub,
-  buildPythonApplication,
-  python,
-  setuptools,
+  python3Packages,
   versionCheckHook,
-  networkx,
-  numpy,
-  pyyaml,
-  rapidfuzz,
-  tree-sitter,
-  tree-sitter-sql,
-  tree-sitter-grammars,
 }:
-buildPythonApplication (finalAttrs: {
+python3Packages.buildPythonApplication (finalAttrs: {
   __structuredAttrs = true;
   pname = "graphify";
   pyproject = true;
@@ -37,11 +28,9 @@ buildPythonApplication (finalAttrs: {
   # the nix wrapper adds site dirs in-process only, so the child cannot import graphify
   makeWrapperArgs = ["--set" "PYTHONHASHSEED" "0"];
 
-  build-system = [
-    setuptools
-  ];
+  build-system = [python3Packages.setuptools];
 
-  dependencies =
+  dependencies = with python3Packages;
     [
       networkx
       numpy
@@ -50,7 +39,7 @@ buildPythonApplication (finalAttrs: {
       tree-sitter
       tree-sitter-sql
     ]
-    ++ (with tree-sitter-grammars; [
+    ++ (with python3Packages.tree-sitter-grammars; [
       tree-sitter-bash
       tree-sitter-c
       tree-sitter-c-sharp
@@ -80,7 +69,7 @@ buildPythonApplication (finalAttrs: {
 
   # omp has no upstream platform; expose the `agents` skill bundle (uses the Task tool) as a skills dir
   postInstall = ''
-    site=$out/${python.sitePackages}/graphify
+    site=$out/${python3Packages.python.sitePackages}/graphify
     skill=$out/share/graphify/skills/graphify
     mkdir -p "$skill"
     cp "$site/skill-agents.md" "$skill/SKILL.md"

@@ -21,7 +21,7 @@ buildGoModule (finalAttrs: {
   passthru.updateArgs = ["--version=branch"];
 
   meta = {
-    description = "Simple and customizable system fetch";
+    description = "Minimal yet styled git wrapper";
     homepage = "https://codeberg.org/ungo/g";
     license = lib.licenses.cc0;
     maintainers = [maintainers.chiko];

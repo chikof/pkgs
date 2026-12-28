@@ -94,6 +94,7 @@ in
     npmDepsHash = "sha256-L1oa5cvF9MbefEOWP8+i7UpMy8SOA9L2geBYGWmT21E=";
 
     # scripts/update.sh regenerates the lockfile (dev/optional deps stripped, as in postPatch) on each bump
+    passthru.noUpdate = "6.8.0 needs a newer Node than nixpkgs has, and the pinned rea-* tools move with it";
     passthru.npmLock = {
       file = "packages/rea/rea-package-lock.json";
       jq = "del(.devDependencies, .optionalDependencies)";
@@ -116,5 +117,7 @@ in
       license = lib.licenses.mit;
       maintainers = [maintainers.chiko];
       mainProgram = "rea";
+      # kuna, wakaru and rea-pwndbg are x86_64-linux binaries
+      platforms = ["x86_64-linux"];
     };
   })

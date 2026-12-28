@@ -1,0 +1,76 @@
+name: build
+
+# One job per package, for ci.yml and the nixpkgs bump in update.yml.
+on:
+  workflow_call:
+    inputs:
+      attrs:
+        description: JSON array of package attrs
+        type: string
+        required: true
+      ref:
+        description: Commit to build (default = the one that triggered the run)
+        type: string
+        default: ""
+      report:
+        description: Upload a report per package (empty = built) instead of failing when a package does not build
+        type: boolean
+        default: false
+    secrets:
+      CACHIX_AUTH_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.attr }}
+    if: inputs.attrs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        attr: ${{ fromJSON(inputs.attrs) }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      ATTR: ${{ matrix.attr }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/nix
+      # rea pulls ghidra, chromium, jdk...: the runner disk is too small without this; it takes ~100s, so only for rea
+      - name: Free disk
+        if: matrix.attr == 'rea'
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+      # flake output, so a broken flake wiring fails here too
+      - name: Build
+        id: build
+        env:
+          REPORT: ${{ inputs.report }}
+        run: |
+          if nix build -L --no-link ".#$ATTR" 2>&1 | tee "$RUNNER_TEMP/log"; then
+            echo "built=true" >> "$GITHUB_OUTPUT"
+            : > "$RUNNER_TEMP/$ATTR.md"
+          elif [ "$REPORT" = true ]; then
+            scripts/hints.sh "$RUNNER_TEMP/log" > "$RUNNER_TEMP/$ATTR.md"
+          else
+            exit 1
+          fi
+      # not for a nixpkgs bump: it may never land, and ci.yml builds and pushes it once it has
+      - name: Push to the binary cache
+        if: steps.build.outputs.built == 'true' && !inputs.report
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: scripts/cache.sh "$ATTR"
+      - if: inputs.report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: report-${{ matrix.attr }}
+          path: ${{ runner.temp }}/${{ matrix.attr }}.md
+          retention-days: 7
