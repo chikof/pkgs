@@ -7,8 +7,11 @@
   alsa-lib,
   fontconfig,
   gtk3,
+  libdrm,
   libepoxy,
+  libgbm,
   libglvnd,
+  libpulseaudio,
   libsecret,
   procps,
   xdg-utils,
@@ -17,13 +20,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "aurora-music";
-  version = "1.6.0";
+  version = "1.6.1";
 
   # upstream's release bundle: the Supabase, Last.fm and Discord keys are compiled in and are not in the repository, so
   # a source build has no accounts, online Jam, scrobbling or Discord status
   src = fetchurl {
     url = "https://github.com/kaz-py/auroraMusic/releases/download/v${finalAttrs.version}/Aurora-${finalAttrs.version}-linux-x64.tar.gz";
-    hash = "sha256-7Kkwd8xhAvbXAycHabSlhYclmMAgmjMbbFMNYTHd03I=";
+    hash = "sha256-muY0qTghOV3GsauC3VQrfGyvlLAgV5myeU0otXHk3Hc=";
   };
 
   nativeBuildInputs = [autoPatchelfHook wrapGAppsHook3];
@@ -32,13 +35,19 @@ stdenv.mkDerivation (finalAttrs: {
     alsa-lib
     fontconfig
     gtk3
+    libdrm
     libepoxy
+    libgbm
+    libpulseaudio
     libsecret
     stdenv.cc.cc.lib
   ];
 
   # the Flutter engine dlopens EGL and GLES at startup
   runtimeDependencies = [libglvnd];
+
+  # libdartjni.so, a Java bridge that nothing else in the bundle loads
+  autoPatchelfIgnoreMissingDeps = ["libjvm.so"];
 
   dontConfigure = true;
   dontBuild = true;
