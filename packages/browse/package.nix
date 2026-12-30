@@ -8,18 +8,18 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "browse";
-  version = "0.5.2";
+  version = "0.5.3";
 
   src = fetchFromGitHub {
     owner = "anomalyco";
     repo = "browse";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-iBB/EIO26eVXk3vTFGhW9DHTcRnjBRnCRKzoJiEWYOs=";
+    hash = "sha256-pWARYbeOSxqMENiM6oErx3ard4wwbpgR9vVRzpCbDjg=";
   };
 
   cargoRoot = "rust";
   buildAndTestSubdir = "rust";
-  cargoHash = "sha256-SJb5of8n6d6TUn5Zedi+X5iIFMxLjkcSyQnfiIoT/Xk=";
+  cargoHash = "sha256-mdMFt78qWv3b2deqweMnn72cVfIHYAxcU1tnuxhXeWM=";
 
   env.BROWSE_VERSION = finalAttrs.version;
   cargoBuildFlags = ["--package=browse"];
