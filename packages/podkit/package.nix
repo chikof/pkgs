@@ -8,16 +8,16 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "podkit";
-  version = "0.3.2";
+  version = "0.3.3";
 
   src = fetchFromGitHub {
     owner = "podoes";
     repo = "podkit";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-RjsS+xPpnevPnhHku7L2uJ8mYxresUxYOarG0mZ0PAU=";
+    hash = "sha256-99NQIU9rX411ukmVkAsMFzEl07nUtfYO+kxxB9zy2Fo=";
   };
 
-  cargoHash = "sha256-yM5nRT39RLuyNlHTK+XSOuujxS4ElUzRRNa5HJaGgKI=";
+  cargoHash = "sha256-5UEYkki4ODSpdZ6NBHI0jQS2tD9zqtqu9Wmo7S+f5pU=";
 
   # the workspace also holds the server and the agent, which are deployed as containers
   cargoBuildFlags = ["--package=cli"];
