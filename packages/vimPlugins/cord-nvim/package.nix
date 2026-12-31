@@ -6,17 +6,17 @@
   vimUtils,
   maintainers,
 }: let
-  version = "2.3.29";
+  version = "2.3.30";
   src = fetchFromGitHub {
     owner = "vyfor";
     repo = "cord.nvim";
     tag = "v${version}";
-    hash = "sha256-zQNkfw3YrEvs9JMgC5UnVE09S/bCIRT+R1j4KaAA0Kc=";
+    hash = "sha256-tfD6CBn/0DrKnrbdKNtxLIUBkXkijQLRWVnmLHS1XNg=";
   };
   cord-server = rustPlatform.buildRustPackage {
     pname = "cord";
     inherit src version;
-    cargoHash = "sha256-f2bYDfWFfOm2H4iy0FS4g3NFW7uTB5/1CE7AQSr5llM=";
+    cargoHash = "sha256-MXKCHaRU3BYQE9+TJOiwQY+oN27Hz78ot5xr/KpcOsw=";
 
     # The version in .github/server-version.txt differs from the one in Cargo.toml
     postPatch = ''
