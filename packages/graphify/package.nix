@@ -9,13 +9,13 @@ python3Packages.buildPythonApplication (finalAttrs: {
   pname = "graphifyy";
   pyproject = true;
 
-  version = "0.9.134";
+  version = "0.9.139";
 
   src = fetchFromGitHub {
     owner = "safishamsi";
     repo = "graphify";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-IcpQnAbefkiipJgj6orM/t7XILcq5hCb6PNcqEd17mc=";
+    hash = "sha256-lOjiop5zG39+wH/fECjZ3dL34bQLGo1MIBc/38f9KeQ=";
   };
 
   dontCheckRuntimeDeps = true;
