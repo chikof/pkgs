@@ -79,16 +79,16 @@
 in
   rustPlatform.buildRustPackage (finalAttrs: {
     pname = "sonora";
-    version = "0.55.2";
+    version = "1.0.0";
 
     src = fetchFromGitHub {
       owner = "sonorahq";
       repo = "sonora";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-Vq/ucKQ811aIyoa8uhPp8RaTVUhaP6OxsO09jtiX1Sw=";
+      hash = "sha256-gesJb5IK5xPmuklVBapMae1YHgBGdqIYzeCR04HXBhA=";
     };
 
-    cargoHash = "sha256-sDetFowzT3McNvz7dbumm2PSeDdMOwawZ7rMSPgDsDY=";
+    cargoHash = "sha256-+DHCCJKOZH2svP/uhZt3OkxalxGdP9EYh6+GL4qkquU=";
     cargoBuildFlags = ["--package" "sonora"];
 
     # NVIDIA on Wayland answers vkCreateSwapchainKHR with SUBOPTIMAL_KHR; wgpu takes that for a lost device and sonora
